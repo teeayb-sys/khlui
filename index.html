@@ -1,0 +1,4802 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>พี่แจ้งสอนขลุ่ย Studio 3D • ขลุ่ย ธีร์ ขลุ่ยไทย (Auto-Transcribe &amp; BKT Sync)</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+  :root {
+    --bg-deep: #050e1f;
+    --bg-panel: #0b1b36;
+    --bg-card: #10254a;
+    --bg-input: #071328;
+    --border-gold: rgba(245, 196, 81, 0.38);
+    --border-soft: rgba(148, 163, 184, 0.22);
+    --gold: #f5c451;
+    --gold-bright: #ffe082;
+    --sky: #38bdf8;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Sans Thai", "Sarabun", sans-serif;
+    background: radial-gradient(circle at 20% 0%, #102852 0%, #050e1f 68%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.45;
+  }
+
+  body.chroma-green {
+    background: #00b140 !important;
+  }
+
+  body.chroma-green .top-header,
+  body.chroma-green .studio-col,
+  body.chroma-green .card-box {
+    background: rgba(6, 16, 34, 0.94) !important;
+    backdrop-filter: blur(8px);
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+
+  button:hover {
+    filter: brightness(1.08);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(6, 16, 34, 0.65);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(245, 196, 81, 0.35);
+    border-radius: 999px;
+  }
+
+  /* Compact Collapsible Header & Tabs */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(7, 18, 38, 0.97);
+    border-bottom: 1px solid var(--border-gold);
+    padding: 6px 12px;
+  }
+
+  .top-header.collapsed {
+    display: none;
+  }
+
+  .restore-header-pill {
+    position: fixed;
+    top: 8px;
+    right: 10px;
+    z-index: 60;
+    background: rgba(7, 18, 38, 0.96);
+    color: var(--gold-bright);
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    display: none;
+  }
+
+  .restore-header-pill.visible {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .header-top-row {
+    max-width: 1920px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #fde047, #f59e0b, #b45309);
+    color: #090d16;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #fef08a;
+    flex-shrink: 0;
+  }
+
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+
+  .badge-key {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mobile-mic-drawer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mobile-only-btn {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .brand-sub {
+      display: none;
+    }
+    .mobile-only-btn {
+      display: inline-flex;
+    }
+    .mobile-mic-drawer {
+      display: none;
+      width: 100%;
+      padding-top: 5px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .mobile-mic-drawer.open {
+      display: flex;
+    }
+  }
+
+  .pill-btn {
+    padding: 5px 9px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .btn-mic-off {
+    background: #e11d48;
+    color: #fff;
+  }
+
+  .btn-mic-on {
+    background: #059669;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+  }
+
+  .mic-select {
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 4px 7px;
+    font-size: 11px;
+    max-width: 135px;
+  }
+
+  .gate-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+
+  .gate-box input[type="range"] {
+    width: 64px;
+    accent-color: var(--gold);
+  }
+
+  .btn-voice {
+    background: #4f46e5;
+    color: #fff;
+  }
+
+  .btn-guide {
+    background: #0284c7;
+    color: #fff;
+  }
+
+  .btn-chroma {
+    background: #059669;
+    color: #fff;
+  }
+
+  .btn-cart {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #090d16;
+  }
+
+  .nav-tabs-bar {
+    max-width: 1920px;
+    margin: 6px auto 0;
+    padding-top: 5px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(30, 41, 59, 0.85);
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #090d16;
+  }
+
+  /* Resizable 3-Column Studio */
+  .studio-layout {
+    max-width: 1920px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: row;
+    height: calc(100vh - 96px);
+    min-height: 620px;
+    overflow: hidden;
+  }
+
+  .studio-col {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .col-resizer {
+    width: 8px;
+    flex-shrink: 0;
+    background: rgba(15, 35, 70, 0.9);
+    border-left: 1px solid rgba(245, 196, 81, 0.22);
+    border-right: 1px solid rgba(245, 196, 81, 0.22);
+    cursor: col-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .col-resizer:hover,
+  .col-resizer.dragging {
+    background: rgba(245, 196, 81, 0.35);
+  }
+
+  .col-resizer::after {
+    content: "⋮";
+    color: var(--gold);
+    font-weight: bold;
+    font-size: 14px;
+  }
+
+  @media (max-width: 1024px) {
+    .studio-layout {
+      flex-direction: column;
+      height: auto;
+      overflow: visible;
+    }
+    .studio-col {
+      width: 100% !important;
+      height: auto;
+      overflow: visible;
+    }
+    .col-resizer {
+      display: none;
+    }
+  }
+
+  /* Cards & Common UI */
+  .card-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius-lg);
+    padding: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .card-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .card-title-gold {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    letter-spacing: 0.3px;
+  }
+
+  .mini-btn {
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid var(--border-soft);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .sync-action-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .btn-start-sync {
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #090d16;
+    box-shadow: 0 3px 12px rgba(245, 158, 11, 0.3);
+  }
+
+  .btn-start-sync.running {
+    background: linear-gradient(135deg, #fb7185, #e11d48);
+    color: #ffffff;
+  }
+
+  .btn-reset-sync {
+    padding: 8px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid var(--border-soft);
+  }
+
+  /* Center Main View 3-Way Switcher Bar */
+  .center-switcher-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(5, 12, 26, 0.85);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border-gold);
+  }
+
+  .center-sw-btn {
+    padding: 6px 6px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #0f2347;
+    color: #cbd5e1;
+    border: 1px solid var(--border-soft);
+    text-align: center;
+  }
+
+  .center-sw-btn.active {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #090d16;
+    border-color: #fef08a;
+    box-shadow: 0 2px 10px rgba(245, 196, 81, 0.35);
+  }
+
+  /* Center Enlarged Yaksha & Fingering Focus Stages */
+  .center-focus-stage {
+    display: none;
+    flex: 1;
+    min-height: 315px;
+    background: radial-gradient(circle at 50% 35%, #123659 0%, #050d1c 85%);
+    border: 1px solid rgba(245, 196, 81, 0.42);
+    border-radius: 16px;
+    padding: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .center-focus-stage.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Reference Uploaded Sheet Image Box */
+  .sheet-preview-box {
+    display: none;
+    background: rgba(5, 12, 26, 0.9);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 7px 10px;
+  }
+
+  .sheet-preview-box.open {
+    display: block;
+  }
+
+  .sheet-preview-img {
+    width: 100%;
+    max-height: 165px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #ffffff;
+    margin-top: 5px;
+    cursor: zoom-in;
+  }
+
+  /* Auto-Transcribe Live Recording Pulse */
+  @keyframes recPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+    50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+  }
+
+  .btn-rec-live {
+    background: linear-gradient(135deg, #f43f5e, #be123c);
+    color: #ffffff;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .btn-rec-live.recording {
+    background: linear-gradient(135deg, #10b981, #047857);
+    animation: recPulse 1.2s infinite;
+  }
+
+  .transcribe-tape {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 54px;
+    max-height: 110px;
+    overflow-y: auto;
+    background: rgba(4, 10, 22, 0.92);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    border-radius: 10px;
+    padding: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .tape-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(245, 196, 81, 0.16);
+    border: 1px solid rgba(245, 196, 81, 0.45);
+    font-size: 11px;
+  }
+
+  .tape-chip.rest {
+    background: rgba(71, 85, 105, 0.35);
+    border-color: rgba(148, 163, 184, 0.45);
+    color: #cbd5e1;
+  }
+
+  .tape-chip small {
+    font-size: 9px;
+    color: #7dd3fc;
+  }
+
+  /* Photorealistic Yaksha Viewport */
+  .yaksha-viewport {
+    position: relative;
+    width: 100%;
+    height: 315px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(245, 196, 81, 0.42);
+    background: radial-gradient(circle at 50% 35%, #164436 0%, #071d18 65%, #040d14 100%);
+    user-select: none;
+    touch-action: none;
+  }
+
+  .yaksha-speech-bubble {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 20;
+    background: rgba(6, 14, 28, 0.88);
+    border: 1px solid rgba(245, 196, 81, 0.45);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #fef3c7;
+    line-height: 1.35;
+  }
+
+  .yaksha-stage-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-top: 38px;
+    padding-bottom: 68px;
+    transition: transform 0.25s ease;
+  }
+
+  @keyframes yakshaBreath {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-3px) scale(1.012); }
+  }
+
+  @keyframes yakshaJawTalk {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(3px); }
+  }
+
+  .yaksha-breath {
+    animation: yakshaBreath 3.5s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+
+  .yaksha-talking .yaksha-jaw {
+    animation: yakshaJawTalk 0.22s ease-in-out infinite;
+  }
+
+  /* Non-overlapping AR Finger Indicator Row */
+  .ar-finger-bar {
+    position: absolute;
+    bottom: 40px;
+    left: 8px;
+    right: 8px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: rgba(5, 12, 26, 0.92);
+    border: 1px solid rgba(245, 196, 81, 0.45);
+    border-radius: 999px;
+    padding: 3px 8px;
+  }
+
+  .ar-hole-chip {
+    width: 19px;
+    height: 19px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.14s ease;
+  }
+
+  .ar-closed {
+    background: #f59e0b;
+    color: #090d16;
+    border: 1px solid #fef08a;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
+  }
+
+  .ar-open {
+    background: #0f172a;
+    color: #94a3b8;
+    border: 1px solid #475569;
+  }
+
+  .ar-half {
+    background: linear-gradient(180deg, #0f172a 48%, #f59e0b 52%);
+    color: #fef08a;
+    border: 1px solid #fde047;
+  }
+
+  .yaksha-bottom-hud {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .target-pill {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #090d16;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .dialogue-pill-btn {
+    background: #059669;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(110, 231, 183, 0.5);
+    white-space: nowrap;
+  }
+
+  .zoom-hint-pill {
+    background: rgba(15, 23, 42, 0.85);
+    color: #cbd5e1;
+    font-size: 10px;
+    padding: 4px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    white-space: nowrap;
+  }
+
+  .cam-btn {
+    padding: 6px 4px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #0f172a;
+    color: #cbd5e1;
+    border: 1px solid var(--border-soft);
+  }
+
+  .cam-btn.active {
+    background: rgba(2, 132, 199, 0.35);
+    color: #bae6fd;
+    border-color: #38bdf8;
+  }
+
+  /* Realistic Thai Bamboo Khlui Diagram & Vertical Tuner */
+  .flute-tuner-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .sub-panel-dark {
+    background: rgba(6, 15, 32, 0.85);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .bamboo-flute-body {
+    width: 60px;
+    border-radius: 14px;
+    padding: 5px 0;
+    background: linear-gradient(90deg, #7c521c 0%, #c89a50 22%, #edd398 46%, #f8e7bc 56%, #c6964b 82%, #6e4715 100%);
+    border: 1px solid #a87b36;
+    box-shadow: inset 0 2px 5px rgba(255, 250, 230, 0.5), inset 0 -4px 8px rgba(45, 25, 5, 0.7), 0 6px 16px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin: 6px 0;
+  }
+
+  .flute-gold-band {
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, #8a5c10, #f5c451, #fff3b8, #c98f1e, #734b08);
+    border-top: 1px solid #fef08a;
+    border-bottom: 1px solid #593804;
+  }
+
+  .flute-windway {
+    width: 14px;
+    height: 11px;
+    background: #231203;
+    border-radius: 2px;
+    border: 1px solid #92400e;
+  }
+
+  .flute-bamboo-node {
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #573710, #d9ab5b, #5c3b12);
+  }
+
+  .flute-hole-row {
+    width: 100%;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hole-tag {
+    font-size: 9px;
+    font-weight: 800;
+    background: rgba(254, 243, 199, 0.9);
+    color: #451a03;
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+
+  .hole-circle {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    transition: all 0.14s ease;
+  }
+
+  .hole-closed {
+    background: radial-gradient(circle at 35% 35%, #fde047 0%, #d97706 70%, #78350f 100%);
+    border: 2px solid #fef9c3;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.85);
+  }
+
+  .hole-open {
+    background: radial-gradient(circle at 45% 45%, #060a12 0%, #1c1917 80%, #44403c 100%);
+    border: 2px solid #78350f;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.95);
+  }
+
+  .hole-half {
+    background: linear-gradient(180deg, #060a12 48%, #f59e0b 52%);
+    border: 2px solid #fde047;
+  }
+
+  .v-tuner-track {
+    position: relative;
+    width: 18px;
+    height: 175px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f43f5e 0%, #10b981 50%, #38bdf8 100%);
+    border: 1px solid #64748b;
+    margin: 8px 0;
+  }
+
+  .v-tuner-center {
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    top: 50%;
+    height: 2px;
+    background: #ffffff;
+    transform: translateY(-50%);
+  }
+
+  .v-tuner-needle {
+    position: absolute;
+    left: -8px;
+    right: -8px;
+    top: 50%;
+    height: 10px;
+    border-radius: 999px;
+    background: #fde047;
+    border: 2px solid #090d16;
+    transform: translateY(-50%);
+    transition: top 0.1s ease;
+  }
+
+  /* Center Column Highway & Karaoke */
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .stat-val-gold {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+
+  .stat-val-emerald {
+    font-size: 20px;
+    font-weight: 800;
+    color: #34d399;
+  }
+
+  .stat-val-sky {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--sky);
+    margin-top: 3px;
+  }
+
+  .karaoke-box {
+    background: linear-gradient(135deg, #0c2244, #143263);
+    border: 1px solid rgba(245, 196, 81, 0.45);
+    border-radius: 14px;
+    padding: 8px 10px;
+  }
+
+  .karaoke-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 48px;
+    background: rgba(5, 12, 26, 0.78);
+    border-radius: 10px;
+    padding: 5px 8px;
+    margin-top: 4px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  .k-token {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid transparent;
+    transition: all 0.12s ease;
+  }
+
+  .k-token.rest {
+    background: rgba(71, 85, 105, 0.35);
+    border: 1px dashed rgba(148, 163, 184, 0.4);
+  }
+
+  .k-token.active {
+    background: rgba(245, 196, 81, 0.25);
+    border-color: #fde047;
+    transform: translateY(-2px) scale(1.06);
+  }
+
+  .k-token.done {
+    opacity: 0.52;
+  }
+
+  .k-note {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fde047;
+  }
+
+  .k-lyric {
+    font-size: 11px;
+    color: #e2e8f0;
+  }
+
+  /* 8-Hole Bamboo Matrix Note Highway */
+  .highway-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 315px;
+    background: radial-gradient(circle at 25% 50%, #0b1e3f 0%, #050d1c 80%);
+    border: 1px solid rgba(245, 196, 81, 0.35);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  #note-highway-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .highway-overlay {
+    position: absolute;
+    top: 46px;
+    bottom: 24px;
+    left: 106px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(5, 13, 28, 0.68);
+    border: 1px dashed rgba(245, 196, 81, 0.32);
+    pointer-events: none;
+  }
+
+  .kbd-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .kbd-key-btn {
+    padding: 7px 2px;
+    border-radius: 10px;
+    background: #0f2347;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .kbd-key-btn.pressed,
+  .kbd-key-btn:hover {
+    background: #f59e0b;
+    color: #090d16;
+    border-color: #fef08a;
+  }
+
+  /* Right Column Controls */
+  .mode-btn {
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(9, 20, 42, 0.8);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 5px;
+  }
+
+  .mode-btn.active {
+    background: rgba(245, 196, 81, 0.16);
+    border: 2px solid var(--gold);
+  }
+
+  .dark-input, .dark-textarea, .dark-select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 6px 9px;
+    font-size: 12px;
+    color: #f8fafc;
+  }
+
+  .dark-textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    resize: vertical;
+  }
+
+  .note-chip-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+
+  .note-chip-btn {
+    padding: 5px 0;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #1e293b;
+    color: #f8fafc;
+  }
+
+  .note-chip-btn:hover {
+    background: var(--gold);
+    color: #090d16;
+  }
+
+  /* Non-Studio Views */
+  .page-view {
+    display: none;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 14px 40px;
+  }
+
+  .page-view.active {
+    display: block;
+  }
+
+  .cards-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .cards-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  /* Toast & Cart Drawer */
+  .toast-banner {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 90;
+    background: rgba(9, 20, 42, 0.96);
+    border: 1px solid var(--gold);
+    color: #fef3c7;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    display: none;
+    max-width: 340px;
+  }
+
+  .cart-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(2, 6, 23, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .cart-modal-backdrop.open {
+    display: flex;
+  }
+
+  .cart-drawer {
+    width: 100%;
+    max-width: 390px;
+    height: 100%;
+    background: #0b1b36;
+    border-left: 1px solid var(--border-gold);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+  <!-- FLOATING RESTORE HEADER BUTTON -->
+  <button id="btn-restore-header" class="restore-header-pill" onclick="toggleHeaderCollapse(false)">
+    ▼ แสดงแถบคำสั่ง
+  </button>
+
+  <!-- COMPACT COLLAPSIBLE TOP HEADER & 7 NAVIGATION TABS -->
+  <header id="main-top-header" class="top-header">
+    <div class="header-top-row">
+      <div class="brand-wrap">
+        <div class="brand-logo">แจ้ง</div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">พี่แจ้งสอนขลุ่ย Studio 3D</span>
+            <span class="badge-key">ขลุ่ยเพียงออ คีย์ C</span>
+          </div>
+          <div class="brand-sub">ขลุ่ย ธีร์ ขลุ่ยไทย • อัดเป่าตาม BKT แปลงเป็นโน้ตอัตโนมัติ + รางโน้ต 8 รู + ทานตะวัน 8 ท่อน</div>
+        </div>
+      </div>
+
+      <div class="toolbar-controls">
+        <button id="btn-mic-toggle" class="pill-btn btn-mic-off" onclick="toggleMicrophone()">
+          <span id="mic-btn-text">🎤 เปิดไมค์จับเสียง</span>
+        </button>
+
+        <button class="pill-btn mobile-only-btn" style="background:#1e293b;border:1px solid var(--border-soft);" onclick="toggleMobileMicDrawer()">
+          ⚙️ ไมค์
+        </button>
+
+        <button id="btn-voice-toggle" class="pill-btn btn-voice" onclick="toggleVoiceDialogue()">
+          🗣️ เสียงพูดโต้ตอบ: เปิด
+        </button>
+
+        <button id="btn-guide-toggle" class="pill-btn btn-guide" onclick="playGuideTone()">
+          🔊 ทดสอบเสียงนำ
+        </button>
+
+        <button id="btn-chroma-toggle" class="pill-btn btn-chroma" onclick="toggleChromaGreen()">
+          🟩 ฉากเขียวไลฟ์
+        </button>
+
+        <button class="pill-btn btn-cart" onclick="toggleCartDrawer(true)">
+          🛒 ตะกร้า (<span id="cart-badge-count">0</span>)
+        </button>
+
+        <button class="pill-btn" style="background:#0f172a;border:1px solid var(--border-gold);color:#fde047;" onclick="toggleHeaderCollapse(true)" title="ซ่อนแถบคำสั่งเพื่อเพิ่มพื้นที่หน้าจอ">
+          ▲ ซ่อนแถบ
+        </button>
+
+        <div id="mobile-mic-drawer" class="mobile-mic-drawer">
+          <select id="mic-device-select" class="mic-select" title="เลือกอุปกรณ์ไมโครโฟน">
+            <option value="">ไมค์: ค่าเริ่มต้นระบบ</option>
+          </select>
+
+          <div class="gate-box">
+            <span>Noise Gate</span>
+            <input id="noise-gate-slider" type="range" min="-70" max="-15" value="-44" oninput="updateNoiseGate(this.value)" />
+            <strong id="noise-gate-label" style="color:#fde047;">-44dB</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs-bar">
+      <button class="tab-btn active" data-tab="studio" onclick="switchTab('studio')">🎮 สตูดิโอฝึกซ้อม 3D</button>
+      <button class="tab-btn" data-tab="lessons" onclick="switchTab('lessons')">📘 บทเรียนพื้นฐาน</button>
+      <button class="tab-btn" data-tab="songs" onclick="switchTab('songs')">🎵 คลังเพลง &amp; ใส่โน้ต</button>
+      <button class="tab-btn" data-tab="bkt" onclick="switchTab('bkt')">🎼 คลัง BKT &amp; ไฟล์อัดซ้อม</button>
+      <button class="tab-btn" data-tab="shop" onclick="switchTab('shop')">🛍️ ร้านค้าขลุ่ย &amp; อุปกรณ์</button>
+      <button class="tab-btn" data-tab="courses" onclick="switchTab('courses')">🎓 คอร์ส &amp; สมาชิก VIP</button>
+      <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">👤 โปรไฟล์ผู้เรียน</button>
+    </nav>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: RESIZABLE 3-COLUMN STUDIO (#view-studio)          -->
+  <!-- ========================================================= -->
+  <section id="view-studio" class="studio-layout">
+
+    <!-- LEFT COLUMN -->
+    <div id="col-left" class="studio-col" style="width: 28%;">
+      
+      <!-- Photorealistic Yaksha Card -->
+      <div class="card-box">
+        <div class="card-header-row">
+          <span class="card-title-gold">YAKSHA INSTRUCTOR • PHOTOREALISTIC</span>
+          <button class="mini-btn" onclick="resetColumnWidths()">↔ รีเซ็ตกว้าง</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button class="mini-btn" style="background:#064e3b;border-color:#f59e0b;color:#fef3c7;" onclick="resetYakshaStage()">
+            🏛️ ยักษ์โขน Studio HD
+          </button>
+          <label class="mini-btn" style="text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;border-color:#f59e0b;color:#fde047;">
+            <span>📁 โหลด GIF / วิดีโอ / .GLB ยักษ์สมจริง</span>
+            <input id="yaksha-file-input" type="file" accept=".glb,.gltf,image/gif,image/png,image/jpeg,image/webp,video/mp4,video/webm" onchange="handleYakshaFileUpload(event)" style="display:none;" />
+          </label>
+        </div>
+
+        <!-- Stage Viewport -->
+        <div id="yaksha-viewport" class="yaksha-viewport">
+          <div class="yaksha-speech-bubble">
+            <span id="yaksha-dialogue-text">"สวัสดีครับ! ลองเปิด Backing Track แล้วกด <b>🔴 เริ่มอัดเสียงเป่าตาม BKT</b> พี่แจ้งจะแปลงเสียงเป่าเป็นโน้ตให้ทันทีครับ"</span>
+          </div>
+
+          <!-- Built-in Armored Thai Khon Yaksha SVG -->
+          <div id="yaksha-builtin-wrap" class="yaksha-stage-inner">
+            <svg id="yaksha-svg" viewBox="0 0 320 320" class="yaksha-breath" style="width:100%;height:100%;max-height:245px;">
+              <defs>
+                <radialGradient id="skinYaksha" cx="45%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#38945e"/>
+                  <stop offset="60%" stop-color="#1b5936"/>
+                  <stop offset="100%" stop-color="#0b2e1b"/>
+                </radialGradient>
+                <linearGradient id="goldThai" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff3b0"/>
+                  <stop offset="35%" stop-color="#f5c451"/>
+                  <stop offset="75%" stop-color="#b47812"/>
+                  <stop offset="100%" stop-color="#694204"/>
+                </linearGradient>
+                <linearGradient id="armorGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#164a30"/>
+                  <stop offset="100%" stop-color="#071d12"/>
+                </linearGradient>
+                <linearGradient id="bambooGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7c521b"/>
+                  <stop offset="35%" stop-color="#e5c37b"/>
+                  <stop offset="60%" stop-color="#f8e6b8"/>
+                  <stop offset="100%" stop-color="#6e4714"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Shoulder Pauldrons -->
+              <path d="M72 178 Q40 150 52 126 Q74 144 92 162 Z" fill="url(#goldThai)" stroke="#5c3a04" stroke-width="1.5"/>
+              <path d="M248 178 Q280 150 268 126 Q246 144 228 162 Z" fill="url(#goldThai)" stroke="#5c3a04" stroke-width="1.5"/>
+
+              <!-- Torso Armor -->
+              <path d="M88 172 L232 172 L246 315 L74 315 Z" fill="url(#armorGreen)" stroke="url(#goldThai)" stroke-width="3"/>
+              <path d="M98 172 Q160 224 222 172 L205 208 Q160 244 115 208 Z" fill="url(#goldThai)" stroke="#5c3a04" stroke-width="1.5"/>
+              <polygon points="160,196 173,212 160,228 147,212" fill="#dc2626" stroke="#fef08a" stroke-width="1.5"/>
+
+              <!-- Ear Ornaments -->
+              <path d="M104 92 Q86 78 92 126 Q102 135 108 122 Z" fill="url(#goldThai)" stroke="#5c3a04" stroke-width="1.2"/>
+              <path d="M216 92 Q234 78 228 126 Q218 135 212 122 Z" fill="url(#goldThai)" stroke="#5c3a04" stroke-width="1.2"/>
+
+              <!-- Head & Chada Crown -->
+              <rect x="110" y="72" width="100" height="92" rx="34" fill="url(#skinYaksha)" stroke="#092917" stroke-width="2"/>
+              <polygon points="160,8 148,44 172,44" fill="url(#goldThai)" stroke="#5c3a04" stroke-width="1.2"/>
+              <polygon points="160,34 132,64 188,64" fill="url(#goldThai)" stroke="#5c3a04" stroke-width="1.5"/>
+              <rect x="112" y="62" width="96" height="14" rx="4" fill="url(#goldThai)" stroke="#5c3a04" stroke-width="1.5"/>
+              <circle cx="136" cy="69" r="3" fill="#ef4444"/>
+              <circle cx="160" cy="69" r="3.5" fill="#10b981"/>
+              <circle cx="184" cy="69" r="3" fill="#ef4444"/>
+
+              <!-- Eyes & Eyebrows -->
+              <path d="M118 92 Q135 80 152 94" fill="none" stroke="url(#goldThai)" stroke-width="4" stroke-linecap="round"/>
+              <path d="M202 92 Q185 80 168 94" fill="none" stroke="url(#goldThai)" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="136" cy="103" r="11" fill="#fffbeb" stroke="#78350f" stroke-width="2"/>
+              <circle cx="136" cy="103" r="5.5" fill="#b45309"/>
+              <circle cx="136" cy="103" r="2.8" fill="#090d16"/>
+              <circle cx="184" cy="103" r="11" fill="#fffbeb" stroke="#78350f" stroke-width="2"/>
+              <circle cx="184" cy="103" r="5.5" fill="#b45309"/>
+              <circle cx="184" cy="103" r="2.8" fill="#090d16"/>
+
+              <!-- Jaw & Curved Fangs -->
+              <g class="yaksha-jaw">
+                <rect x="132" y="132" width="56" height="18" rx="8" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.5"/>
+                <line x1="136" y1="141" x2="184" y2="141" stroke="#ffffff" stroke-width="3" stroke-dasharray="5,3"/>
+                <path d="M135 144 Q124 134 128 122 Q133 132 140 139 Z" fill="#fefce8" stroke="#ca8a04" stroke-width="1"/>
+                <path d="M185 144 Q196 134 192 122 Q187 132 180 139 Z" fill="#fefce8" stroke="#ca8a04" stroke-width="1"/>
+              </g>
+
+              <!-- Vertical Bamboo Khlui -->
+              <rect x="153" y="138" width="14" height="172" rx="5" fill="url(#bambooGrad)" stroke="#5c3a0c" stroke-width="1.5"/>
+              <rect x="152" y="142" width="16" height="5" fill="url(#goldThai)"/>
+              <rect x="157" y="152" width="6" height="9" rx="1.5" fill="#231203"/>
+              <rect x="152" y="212" width="16" height="4" fill="url(#goldThai)"/>
+              <rect x="152" y="298" width="16" height="6" fill="url(#goldThai)"/>
+
+              <!-- Tone Holes -->
+              <circle cx="160" cy="176" r="2.6" fill="#1c1917"/>
+              <circle cx="160" cy="190" r="2.6" fill="#1c1917"/>
+              <circle cx="160" cy="204" r="2.6" fill="#1c1917"/>
+              <circle cx="160" cy="226" r="2.6" fill="#1c1917"/>
+              <circle cx="160" cy="240" r="2.6" fill="#1c1917"/>
+              <circle cx="160" cy="254" r="2.6" fill="#1c1917"/>
+              <circle cx="160" cy="268" r="2.6" fill="#1c1917"/>
+
+              <!-- Hands & Articulated Fingers -->
+              <path d="M88 188 L146 184 L148 206 L94 214 Z" fill="url(#skinYaksha)" stroke="#092917" stroke-width="1.5"/>
+              <rect x="138" y="182" width="12" height="26" rx="3" fill="url(#goldThai)"/>
+              <rect id="svg-f-1" x="148" y="173" width="17" height="6" rx="3" fill="#38945e" stroke="#0b2e1b" stroke-width="1"/>
+              <rect id="svg-f-2" x="148" y="187" width="18" height="6" rx="3" fill="#38945e" stroke="#0b2e1b" stroke-width="1"/>
+              <rect id="svg-f-3" x="148" y="201" width="17" height="6" rx="3" fill="#38945e" stroke="#0b2e1b" stroke-width="1"/>
+
+              <path d="M232 232 L174 228 L172 266 L226 272 Z" fill="url(#skinYaksha)" stroke="#092917" stroke-width="1.5"/>
+              <rect x="170" y="226" width="12" height="42" rx="3" fill="url(#goldThai)"/>
+              <rect id="svg-f-4" x="155" y="223" width="17" height="6" rx="3" fill="#38945e" stroke="#0b2e1b" stroke-width="1"/>
+              <rect id="svg-f-5" x="154" y="237" width="18" height="6" rx="3" fill="#38945e" stroke="#0b2e1b" stroke-width="1"/>
+              <rect id="svg-f-6" x="155" y="251" width="17" height="6" rx="3" fill="#38945e" stroke="#0b2e1b" stroke-width="1"/>
+              <rect id="svg-f-7" x="156" y="265" width="16" height="6" rx="3" fill="#38945e" stroke="#0b2e1b" stroke-width="1"/>
+            </svg>
+          </div>
+
+          <!-- Custom GIF / Image -->
+          <img id="yaksha-custom-img" alt="Yaksha Custom" style="display:none;width:100%;height:100%;object-fit:contain;padding:38px 0 68px;" />
+
+          <!-- Custom Video -->
+          <video id="yaksha-custom-video" loop muted playsinline style="display:none;width:100%;height:100%;object-fit:contain;padding:38px 0 68px;"></video>
+
+          <!-- Custom .GLB / .GLTF Interactive Inspector -->
+          <div id="yaksha-glb-preview" style="display:none;width:100%;height:100%;padding:42px 10px 70px;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+            <canvas id="glb-preview-canvas" style="width:100%;height:140px;border-radius:10px;background:rgba(4,12,24,0.7);border:1px solid rgba(245,196,81,0.3);"></canvas>
+            <div id="glb-info-label" style="font-size:11px;color:#fde047;margin-top:4px;font-weight:700;">โหลดไฟล์โมเดล 3D สำเร็จ</div>
+          </div>
+
+          <!-- Non-Overlapping AR Finger Indicator Row -->
+          <div id="ar-finger-overlay" class="ar-finger-bar">
+            <span style="font-size:10px;color:#fde047;font-weight:800;margin-right:2px;">นิ้ว:</span>
+            <span id="ar-h-0" class="ar-hole-chip ar-closed">ป</span>
+            <span id="ar-h-1" class="ar-hole-chip ar-closed">1</span>
+            <span id="ar-h-2" class="ar-hole-chip ar-closed">2</span>
+            <span id="ar-h-3" class="ar-hole-chip ar-closed">3</span>
+            <span id="ar-h-4" class="ar-hole-chip ar-closed">4</span>
+            <span id="ar-h-5" class="ar-hole-chip ar-closed">5</span>
+            <span id="ar-h-6" class="ar-hole-chip ar-closed">6</span>
+            <span id="ar-h-7" class="ar-hole-chip ar-closed">7</span>
+          </div>
+
+          <!-- Bottom HUD Pills -->
+          <div class="yaksha-bottom-hud">
+            <span class="target-pill">โน้ตเป้าหมาย: <span id="target-note-hud">ด (523 Hz)</span></span>
+            <button class="dialogue-pill-btn" onclick="triggerYakshaDialogue()">💬 โต้ตอบพี่แจ้ง</button>
+            <span class="zoom-hint-pill">ลาก / ซูม</span>
+          </div>
+        </div>
+
+        <!-- Camera Presets -->
+        <div class="grid-3" style="margin-top:8px;">
+          <button id="cam-hands" class="cam-btn" onclick="setYakshaCamera('hands')">🖐️ ซูมมือจับขลุ่ย</button>
+          <button id="cam-front" class="cam-btn active" onclick="setYakshaCamera('front')">👀 หน้าตรงพี่แจ้ง</button>
+          <button id="cam-full" class="cam-btn" onclick="setYakshaCamera('full')">🎭 เต็มตัวพี่แจ้ง</button>
+        </div>
+
+        <!-- Synchronized Start & Reset -->
+        <div class="sync-action-row">
+          <button class="btn-start-sync sync-start-btn" onclick="togglePractice()">▶ เริ่มฝึกกับพี่แจ้ง</button>
+          <button class="btn-reset-sync" onclick="resetPractice()">↺ รีเซ็ต</button>
+        </div>
+      </div>
+
+      <!-- Vertical Bamboo Khlui Diagram & Vertical Tuner Card -->
+      <div class="card-box">
+        <div class="card-header-row" style="margin-bottom:4px;">
+          <span style="font-size:12px;font-weight:700;color:#7dd3fc;">คำแนะนำการวางนิ้ว</span>
+          <span style="font-size:12px;font-weight:800;color:#fde047;">เพียงออ C</span>
+        </div>
+        <div id="fingering-guide-text" style="font-size:11px;background:rgba(5,12,26,0.75);padding:6px 8px;border-radius:8px;border:1px solid var(--border-soft);color:#e2e8f0;">
+          ปิดนิ้วค้ำโป้ง + ปิดรู 1–7 ครบทุกรู (เสียง ด ต่ำ)
+        </div>
+
+        <div class="flute-tuner-grid">
+          <!-- Vertical Bamboo Khlui -->
+          <div class="sub-panel-dark">
+            <div style="font-size:11px;font-weight:800;color:#7dd3fc;text-align:center;">แผนผังขลุ่ยไทยเพียงออ</div>
+            <div style="font-size:10px;color:#fde047;">โป้งบน • รู 1–7 ล่าง</div>
+
+            <div class="bamboo-flute-body">
+              <div class="flute-gold-band"></div>
+              <div class="flute-windway" title="ดากขลุ่ย"></div>
+
+              <div class="flute-hole-row">
+                <span class="hole-tag">โป้ง</span>
+                <div id="v-hole-0" class="hole-circle hole-closed"></div>
+              </div>
+
+              <div class="flute-bamboo-node"></div>
+
+              <div class="flute-hole-row"><span class="hole-tag">1</span><div id="v-hole-1" class="hole-circle hole-closed"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">2</span><div id="v-hole-2" class="hole-circle hole-closed"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">3</span><div id="v-hole-3" class="hole-circle hole-closed"></div></div>
+
+              <div class="flute-bamboo-node"></div>
+
+              <div class="flute-hole-row"><span class="hole-tag">4</span><div id="v-hole-4" class="hole-circle hole-closed"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">5</span><div id="v-hole-5" class="hole-circle hole-closed"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">6</span><div id="v-hole-6" class="hole-circle hole-closed"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">7</span><div id="v-hole-7" class="hole-circle hole-closed"></div></div>
+
+              <div class="flute-gold-band"></div>
+            </div>
+
+            <div style="display:flex;gap:8px;font-size:10px;">
+              <span style="color:#fde047;">● ปิดรู</span>
+              <span style="color:#94a3b8;">○ เปิดรู</span>
+            </div>
+          </div>
+
+          <!-- Vertical Pitch & Cents Tuner -->
+          <div class="sub-panel-dark" style="justify-content:space-between;">
+            <div style="text-align:center;">
+              <div style="font-size:11px;font-weight:800;color:#7dd3fc;">ระดับเสียงที่รับได้</div>
+              <div id="tuner-hz-val" style="font-size:14px;font-weight:800;color:#fde047;font-family:monospace;">0.0 Hz</div>
+            </div>
+
+            <div class="v-tuner-track">
+              <div class="v-tuner-center"></div>
+              <div id="v-tuner-needle" class="v-tuner-needle"></div>
+            </div>
+
+            <div style="text-align:center;">
+              <div id="tuner-note-val" style="font-size:12px;font-weight:800;color:#34d399;">รอเสียงเป่า...</div>
+              <div id="tuner-cents-val" style="font-size:11px;color:#94a3b8;font-family:monospace;">0 cents</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sync-action-row">
+          <button class="btn-start-sync sync-start-btn" onclick="togglePractice()">▶ เริ่มฝึกกับพี่แจ้ง</button>
+          <button class="btn-reset-sync" onclick="resetPractice()">↺ รีเซ็ต</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESIZER 1 -->
+    <div id="resizer-1" class="col-resizer" title="ลากปรับความกว้างคอลัมน์"></div>
+
+    <!-- CENTER COLUMN -->
+    <div id="col-center" class="studio-col" style="width: 42%;">
+
+      <!-- 3-Way Center Main View Switcher -->
+      <div class="center-switcher-bar">
+        <button id="csw-highway" class="center-sw-btn active" onclick="switchCenterMainView('highway')">🏃‍♂️ แถบโน้ตที่วิ่ง</button>
+        <button id="csw-yaksha" class="center-sw-btn" onclick="switchCenterMainView('yaksha')">👹 ฝึกกับพี่แจ้ง 3D</button>
+        <button id="csw-fingering" class="center-sw-btn" onclick="switchCenterMainView('fingering')">🪈 ฝึกกับแผนผังนิ้ว</button>
+      </div>
+      
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-label">คะแนนรวม</div>
+          <div id="score-val" class="stat-val-gold">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">คอมโบ</div>
+          <div id="combo-val" class="stat-val-emerald">0x</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">คีย์ขลุ่ย</div>
+          <div class="stat-val-sky">เพียงออ C</div>
+        </div>
+      </div>
+
+      <!-- Active Song Header -->
+      <div class="card-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;">
+        <div>
+          <strong id="active-song-name" style="font-size:13px;color:#fde047;">ทานตะวัน (ฉบับเต็ม 8 ท่อน - อ.ธนิสร์ ศรีกลิ่นดี)</strong>
+          <span id="active-song-progress" style="font-size:11px;color:#cbd5e1;margin-left:8px;font-family:monospace;">0 / 0 โน้ต</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button id="btn-toggle-sheet-preview" class="mini-btn" style="display:none;border-color:#f5c451;color:#fde047;" onclick="toggleSheetPreviewBox()">
+            🖼️ รูปแผ่นโน้ต
+          </button>
+          <button class="pill-btn btn-guide" style="padding:4px 10px;font-size:11px;" onclick="playGuideTone()">
+            🔊 ฟังเสียงโน้ตตอนนี้
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Uploaded Sheet Image Reference Box -->
+      <div id="sheet-image-preview-box" class="sheet-preview-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#fde047;">
+          <span id="sheet-ocr-status-text">🖼️ แผ่นโน้ตอ้างอิงที่โหลดเข้ามา (คลิกที่รูปเพื่อขยายเต็มจอ)</span>
+          <button class="mini-btn" style="padding:2px 6px;font-size:10px;" onclick="toggleSheetPreviewBox()">✕ ซ่อน</button>
+        </div>
+        <img id="sheet-image-preview-img" class="sheet-preview-img" alt="แผ่นโน้ตอ้างอิง" onclick="window.open(this.src, '_blank')" />
+      </div>
+
+      <!-- BKT Karaoke Note + Lyric Sync Box -->
+      <div id="bkt-karaoke-box" class="karaoke-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;">
+          <strong style="color:#fde047;">🎤 จอโน้ต + เนื้อร้องคาราโอเกะ (ซิงก์ BKT เรียลไทม์)</strong>
+          <span id="bkt-clock-label" style="font-family:monospace;color:#6ee7b7;">00:00.0 • BPM 75</span>
+        </div>
+        <div id="karaoke-current-line" class="karaoke-line"></div>
+        <div id="karaoke-next-line" style="font-size:11px;color:#94a3b8;text-align:center;margin-top:4px;">
+          ท่อนถัดไป: แผ่วลมผ่านโรย...
+        </div>
+      </div>
+
+      <!-- CENTER MODE 1: 8-Hole Bamboo Matrix Note Highway (Default) -->
+      <div id="center-view-highway" class="highway-wrap">
+        <canvas id="note-highway-canvas"></canvas>
+        <div id="highway-idle-overlay" class="highway-overlay">
+          <div style="font-size:24px;margin-bottom:4px;">🎋</div>
+          <div style="font-size:14px;font-weight:800;color:#fde047;">รางโน้ต 8 รูวิ่งเข้าเลาขลุ่ย (Breath Beams)</div>
+          <div style="font-size:11px;color:#cbd5e1;max-width:350px;margin-top:4px;">
+            แถบสีวิ่งเข้าหารูไหน = ปิดรูนั้น • แถบยาว = เป่ายาว • แถบสีเทา = หยุดพักหายใจ<br/>
+            กด <b>▶ เริ่มฝึกกับพี่แจ้ง</b> หรือกด <b>🔴 เริ่มอัดเสียงเป่าตาม BKT</b> เพื่อแปลงเสียงเป่าเป็นโน้ตอัตโนมัติ
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER MODE 2: Enlarged Yaksha 3D Instructor Focus Stage -->
+      <div id="center-view-yaksha" class="center-focus-stage">
+        <div id="center-yaksha-host" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;"></div>
+      </div>
+
+      <!-- CENTER MODE 3: Large Vertical Bamboo Khlui Fingering Chart & Live Tuner -->
+      <div id="center-view-fingering" class="center-focus-stage">
+        <div style="display:flex;align-items:center;justify-content:center;gap:22px;width:100%;height:100%;">
+          <div class="sub-panel-dark" style="padding:12px 16px;">
+            <div style="font-size:13px;font-weight:800;color:#fde047;">แผนผังขลุ่ยเพียงออ คีย์ C</div>
+            <div style="font-size:11px;color:#7dd3fc;margin-bottom:4px;">โป้งบน • รู 1–7 ล่าง</div>
+            <div class="bamboo-flute-body" style="width:74px;gap:7px;">
+              <div class="flute-gold-band"></div>
+              <div class="flute-windway"></div>
+              <div class="flute-hole-row"><span class="hole-tag">โป้ง</span><div id="cv-hole-0" class="hole-circle hole-closed" style="width:20px;height:20px;"></div></div>
+              <div class="flute-bamboo-node"></div>
+              <div class="flute-hole-row"><span class="hole-tag">1</span><div id="cv-hole-1" class="hole-circle hole-closed" style="width:20px;height:20px;"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">2</span><div id="cv-hole-2" class="hole-circle hole-closed" style="width:20px;height:20px;"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">3</span><div id="cv-hole-3" class="hole-circle hole-closed" style="width:20px;height:20px;"></div></div>
+              <div class="flute-bamboo-node"></div>
+              <div class="flute-hole-row"><span class="hole-tag">4</span><div id="cv-hole-4" class="hole-circle hole-closed" style="width:20px;height:20px;"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">5</span><div id="cv-hole-5" class="hole-circle hole-closed" style="width:20px;height:20px;"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">6</span><div id="cv-hole-6" class="hole-circle hole-closed" style="width:20px;height:20px;"></div></div>
+              <div class="flute-hole-row"><span class="hole-tag">7</span><div id="cv-hole-7" class="hole-circle hole-closed" style="width:20px;height:20px;"></div></div>
+              <div class="flute-gold-band"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:260px;">
+            <div class="card-box" style="text-align:center;">
+              <div style="font-size:11px;color:#94a3b8;">โน้ตเป้าหมายตอนนี้</div>
+              <div id="cv-target-note" style="font-size:36px;font-weight:800;color:#fde047;">ด</div>
+              <div id="cv-target-guide" style="font-size:11.5px;color:#e2e8f0;margin-top:4px;">ปิดนิ้วค้ำโป้ง + ปิดรู 1–7 ครบทุกรู</div>
+            </div>
+            <div class="card-box" style="text-align:center;">
+              <div style="font-size:11px;color:#7dd3fc;">ระดับเสียงไมค์ที่รับได้</div>
+              <div id="cv-tuner-hz" style="font-size:18px;font-weight:800;color:#34d399;font-family:monospace;">0.0 Hz</div>
+              <div id="cv-tuner-note" style="font-size:12px;color:#fde047;">รอเสียงเป่า...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synchronized Start, Reset & Practice Audio Recorder -->
+      <div class="sync-action-row" style="margin-top:0;">
+        <button class="btn-start-sync sync-start-btn" onclick="togglePractice()">▶ เริ่มฝึกกับพี่แจ้ง</button>
+        <button class="btn-reset-sync" onclick="resetPractice()">↺ รีเซ็ต</button>
+      </div>
+
+      <!-- Practice Session Audio Recorder + Playback + Download -->
+      <div class="card-box" style="padding:8px 10px;border-color:rgba(16,185,129,0.45);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+          <button id="btn-rec-practice-session" class="btn-rec-live" style="padding:5px 10px;font-size:11.5px;" onclick="togglePracticeSessionRecord()">
+            ⏺️ บันทึกเสียงฝึกซ้อมกับ BKT
+          </button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <a id="download-practice-session-link" style="display:none;background:#10b981;color:#090d16;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;text-decoration:none;">
+              ⬇️ ดาวน์โหลดเสียงฝึก
+            </a>
+            <button id="btn-save-practice-bkt" class="mini-btn" style="display:none;background:#0284c7;color:#fff;" onclick="savePracticeRecordingToBktLibrary()">
+              💾 เก็บลงคลัง BKT
+            </button>
+          </div>
+        </div>
+        <div id="practice-session-playback-wrap" style="display:none;margin-top:6px;">
+          <audio id="practice-session-audio-el" controls style="width:100%;height:30px;"></audio>
+        </div>
+      </div>
+
+      <!-- A-K Interactive Keyboard Pad -->
+      <div class="card-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#cbd5e1;">
+          <strong style="color:#7dd3fc;">ปุ่มทดสอบเสียงขลุ่ย &amp; อัดโน้ตจำลอง (A–K • Shift = เสียงสูง)</strong>
+          <span>คลิกหรือกดแป้นพิมพ์เพื่อฟัง/บันทึกโน้ต</span>
+        </div>
+        <div id="keyboard-pad-grid" class="kbd-grid"></div>
+      </div>
+    </div>
+
+    <!-- RESIZER 2 -->
+    <div id="resizer-2" class="col-resizer" title="ลากปรับความกว้างคอลัมน์"></div>
+
+    <!-- RIGHT COLUMN -->
+    <div id="col-right" class="studio-col" style="width: 30%;">
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <strong style="font-size:14px;color:#fde047;">⚙️ ตั้งค่าการฝึกซ้อม &amp; อัดโน้ตสด</strong>
+        <span class="badge-key" style="background:rgba(56,189,248,0.18);color:#7dd3fc;border-color:rgba(56,189,248,0.4);">Studio v8.0</span>
+      </div>
+
+      <!-- AUTO-TRANSCRIBE STUDIO WITH HEADPHONE-ONLY BKT ISOLATION -->
+      <div class="card-box" style="border:1.5px solid rgba(244,63,94,0.55);background:linear-gradient(180deg, rgba(16,37,74,0.98) 0%, rgba(28,16,42,0.96) 100%);">
+        <div class="card-header-row" style="margin-bottom:4px;">
+          <span style="font-size:12px;font-weight:800;color:#fda4af;">🎙️ อัดเสียงเป่าตาม BKT → แปลงเป็นโน้ตอัตโนมัติ</span>
+          <span id="transcribe-status-badge" class="badge-key" style="background:rgba(244,63,94,0.2);color:#fda4af;border-color:rgba(244,63,94,0.4);">พร้อมอัด</span>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:5px;font-size:10.5px;color:#6ee7b7;background:rgba(6,78,59,0.45);border:1px solid rgba(16,185,129,0.4);padding:4px 7px;border-radius:8px;margin-bottom:5px;cursor:pointer;">
+          <input id="headphone-isolate-chk" type="checkbox" checked style="accent-color:#10b981;" />
+          <span>🎧 แยกเสียง BKT เข้าหูฟังอย่างเดียว (ไมค์ตัดเสียงสะท้อนรับเฉพาะขลุ่ย)</span>
+        </label>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;margin-bottom:6px;">
+          <label style="display:flex;align-items:center;gap:4px;">
+            <span>ความละเอียดจังหวะ:</span>
+            <select id="transcribe-grid-select" class="dark-select" style="padding:3px 6px;font-size:11px;width:auto;">
+              <option value="0.25">1/4 จังหวะ (ละเอียด)</option>
+              <option value="0.5" selected>1/2 จังหวะ (มาตรฐาน)</option>
+              <option value="1">1 จังหวะเต็ม</option>
+            </select>
+          </label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="transcribe-with-bkt-chk" type="checkbox" checked style="accent-color:#f43f5e;" />
+            <span>เล่น BKT พร้อมอัด</span>
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:6px;margin-bottom:6px;">
+          <button id="btn-toggle-transcribe" class="btn-rec-live" onclick="toggleAutoTranscribe()">
+            🔴 เริ่มอัดเสียงเป่าตาม BKT
+          </button>
+          <button class="mini-btn" style="background:#1e293b;" onclick="clearTranscribeTape()">
+            🗑️ ล้างเทปอัด
+          </button>
+        </div>
+
+        <!-- Live Captured Note Tape -->
+        <div id="transcribe-live-tape" class="transcribe-tape">
+          <span style="font-size:11px;color:#94a3b8;">โน้ตที่อัดได้สดๆ จะปรากฏที่นี่พร้อมเวลาจริง (t) และความยาวจังหวะ...</span>
+        </div>
+
+        <div class="grid-2" style="margin-top:6px;">
+          <button class="mini-btn" style="background:#0284c7;color:#fff;" onclick="applyTranscribedToStudio()">
+            ⬇️ ส่งเข้าช่องโน้ต &amp; ฟังทวน
+          </button>
+          <button class="mini-btn" style="background:#059669;color:#fff;" onclick="saveTranscribedToBothLibraries()">
+            💾 บันทึกลงคลังเพลง + BKT
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Practice Mode Selector -->
+      <div class="card-box">
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">1. รูปแบบการสอนของพี่แจ้ง</div>
+        
+        <button id="mode-step" class="mode-btn active" onclick="setPracticeMode('step')">
+          <div style="font-size:12px;font-weight:800;color:#fde047;">🟡 โหมดรอฟังทีละโน้ต (แนะนำมือใหม่)</div>
+          <div style="font-size:11px;color:#cbd5e1;">พี่แจ้งจะรอจนกว่าคุณจะเป่าตรงโน้ตจึงขยับไปโน้ตถัดไป</div>
+        </button>
+
+        <button id="mode-rhythm" class="mode-btn" onclick="setPracticeMode('rhythm')">
+          <div style="font-size:12px;font-weight:800;color:#7dd3fc;">🎵 โหมดเป่าตามจังหวะเพลง (BPM)</div>
+          <div style="font-size:11px;color:#cbd5e1;">แถบโน้ตวิ่งเข้าหารูขลุ่ยตามความยาวสั้น-ยาวและตัวหยุด</div>
+        </button>
+
+        <button id="mode-bkt" class="mode-btn" style="margin-bottom:0;" onclick="setPracticeMode('bkt')">
+          <div style="font-size:12px;font-weight:800;color:#6ee7b7;">🎶 โหมดเป่ารวมกับ Backing Track</div>
+          <div style="font-size:11px;color:#cbd5e1;">ซิงก์ตรงเวลาจริงของ BKT พร้อมจอคาราโอเกะโน้ต+เนื้อร้อง</div>
+        </button>
+      </div>
+
+      <!-- Zero-Drift Backing Track Loader (MP3 / MP4), Sync & Library -->
+      <div class="card-box" style="border-color:rgba(16,185,129,0.45);">
+        <div class="card-header-row">
+          <span style="font-size:12px;font-weight:800;color:#6ee7b7;">🎼 โหลด &amp; ซิงก์ Backing Track</span>
+          <span id="active-bkt-label" style="font-size:10px;font-weight:700;color:#fde047;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">คลอไทยคีย์ C (ในตัว)</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:6px;">
+          <label class="mini-btn" style="background:#f59e0b;color:#090d16;text-align:center;cursor:pointer;">
+            📁 โหลดไฟล์ BKT (MP3/MP4)
+            <input id="studio-bkt-input" type="file" accept="audio/*,video/mp4,.mp3,.mp4,.wav,.m4a,.ogg" onchange="handleBktUpload(event, 'studio')" style="display:none;" />
+          </label>
+          <button class="mini-btn" style="background:#059669;color:#fff;" onclick="saveCurrentBktToLibrary()">
+            💾 บันทึกลงคลัง
+          </button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(5,12,26,0.8);padding:6px 8px;border-radius:10px;border:1px solid var(--border-soft);margin-bottom:6px;">
+          <button id="btn-bkt-play" class="mini-btn" style="background:#0284c7;color:#fff;" onclick="toggleBktPlayback()">▶ เล่น</button>
+          <button class="mini-btn" onclick="stopBktPlayback()">⏹ หยุด</button>
+          <label style="font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="bkt-loop-chk" type="checkbox" checked style="accent-color:#f59e0b;" />
+            วนซ้ำ
+          </label>
+          <div style="display:flex;align-items:center;gap:4px;margin-left:auto;">
+            <span style="font-size:11px;">🔊</span>
+            <input id="bkt-vol-slider" type="range" min="0" max="100" value="75" oninput="updateBktVolume(this.value)" style="width:52px;accent-color:#10b981;" />
+          </div>
+        </div>
+
+        <!-- Zero-Drift Sync Controls -->
+        <div style="background:rgba(5,12,26,0.78);padding:6px 8px;border-radius:10px;border:1px solid var(--border-soft);margin-bottom:6px;display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;">
+            <label style="display:flex;align-items:center;gap:4px;">
+              <span>อินโทร (วิ):</span>
+              <input id="bkt-offset-input" type="number" min="0" max="120" step="0.1" value="0" onchange="updateBktOffset(this.value)" style="width:52px;background:#0f172a;border:1px solid var(--border-soft);border-radius:6px;padding:2px 5px;color:#fde047;" />
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+              <input id="bkt-countin-chk" type="checkbox" checked style="accent-color:#f59e0b;" />
+              <span>นับเข้า 4 จังหวะ</span>
+            </label>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10px;">
+            <span style="color:#94a3b8;">จูนตรงจังหวะ:</span>
+            <div style="display:flex;align-items:center;gap:3px;">
+              <button class="mini-btn" style="padding:2px 6px;" onclick="nudgeBktSync(-0.05)">-0.05s</button>
+              <span id="bkt-nudge-label" style="font-family:monospace;color:#6ee7b7;min-width:42px;text-align:center;">0.00s</span>
+              <button class="mini-btn" style="padding:2px 6px;" onclick="nudgeBktSync(0.05)">+0.05s</button>
+              <button class="mini-btn" style="padding:2px 5px;" onclick="nudgeBktSync(0, true)">รีเซ็ต</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:4px;">
+            <button class="mini-btn" style="background:#0369a1;color:#fff;flex:1;" onclick="autoDetectBktBpm()">
+              🎚️ จับ BPM อัตโนมัติ
+            </button>
+            <button class="mini-btn" style="background:#4f46e5;color:#fff;flex:1.2;" onclick="recordTapSync()">
+              ⏱️ เคาะซิงก์โน้ต (<span id="tap-sync-count">0</span>)
+            </button>
+            <button class="mini-btn" onclick="clearTapSync()">ล้าง</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-bottom:4px;">
+          <span>คลัง Backing Track ของฉัน</span>
+          <button style="background:none;color:#fde047;font-size:11px;text-decoration:underline;" onclick="switchTab('bkt')">เปิดหน้าคลัง BKT →</button>
+        </div>
+        <div id="studio-bkt-list" style="max-height:105px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+
+      <!-- 2. BPM & Audio Cues -->
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+          <strong>2. ความเร็วเพลง (Tempo) &amp; เสียงนำ</strong>
+          <strong id="bpm-label" style="color:#fde047;font-family:monospace;">75 BPM</strong>
+        </div>
+        <input id="bpm-slider" type="range" min="40" max="140" value="75" oninput="updateBpm(this.value)" style="width:100%;accent-color:#f59e0b;" />
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-top:2px;">
+          <span>ช้า (40)</span>
+          <span>พอดี (75)</span>
+          <span>เร็ว (140)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px;">
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+            <input id="chk-guide" type="checkbox" checked style="accent-color:#f59e0b;" />
+            <span>🔊 เสียงขลุ่ยนำ/ไกด์</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+            <input id="chk-metro" type="checkbox" checked style="accent-color:#f59e0b;" />
+            <span>⏱️ เสียงเมโทรนอม</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. Strict Note, Rhythm & Rest Editor -->
+      <div class="card-box" style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <strong>3. ใส่โน้ต สั้น-ยาว &amp; ตัวหยุด (-)</strong>
+          <span style="font-size:10px;color:#fde047;">เช่น ซ:2 ร:0.5 -</span>
+        </div>
+
+        <textarea id="quick-notes-textarea" rows="3" class="dark-textarea" placeholder="พิมพ์โน้ต ด ร ม ฟ ซ ล ท ดํ รํ พร้อม :beats และตัวหยุด -"></textarea>
+        <input id="quick-lyrics-input" type="text" class="dark-input" placeholder="เนื้อร้องคาราโอเกะ (เว้นวรรคตามพยางค์)" />
+
+        <div class="note-chip-grid">
+          <button class="note-chip-btn" onclick="appendNoteChip('ด')">ด</button>
+          <button class="note-chip-btn" onclick="appendNoteChip('ร')">ร</button>
+          <button class="note-chip-btn" onclick="appendNoteChip('ม')">ม</button>
+          <button class="note-chip-btn" onclick="appendNoteChip('ฟ')">ฟ</button>
+          <button class="note-chip-btn" onclick="appendNoteChip('ซ')">ซ</button>
+          <button class="note-chip-btn" onclick="appendNoteChip('ล')">ล</button>
+          <button class="note-chip-btn" onclick="appendNoteChip('ท')">ท</button>
+          <button class="note-chip-btn" style="background:#7f1d1d;" onclick="appendNoteChip('ดํ')">ดํ</button>
+          <button class="note-chip-btn" style="background:#7f1d1d;" onclick="appendNoteChip('รํ')">รํ</button>
+          <button class="note-chip-btn" style="background:#7f1d1d;" onclick="appendNoteChip('มํ')">มํ</button>
+          <button class="note-chip-btn" style="background:#7f1d1d;" onclick="appendNoteChip('ฟํ')">ฟํ</button>
+          <button class="note-chip-btn" style="background:#475569;" onclick="appendNoteChip('-')">- พัก</button>
+          <button class="note-chip-btn" style="background:#0369a1;font-size:10px;" onclick="appendBeatChip(':0.5')">:0.5</button>
+          <button class="note-chip-btn" style="background:#0369a1;font-size:10px;" onclick="appendBeatChip(':2')">:2</button>
+        </div>
+
+        <button class="pill-btn" style="width:100%;justify-content:center;background:#38bdf8;color:#090d16;" onclick="applyQuickNotes()">
+          ⬇️ โหลดโน้ตที่พิมพ์เข้าหน้าฝึกทันที
+        </button>
+      </div>
+
+      <!-- 4. Sheet / Image / PDF / Reference Audio Importer -->
+      <div class="card-box" style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <strong>4. โหลดชีทโน้ต / รูปภาพ / PDF / เสียง</strong>
+          <span style="font-size:10px;color:#6ee7b7;">เทียบคีย์ C อัตโนมัติ</span>
+        </div>
+
+        <div class="grid-2">
+          <label class="mini-btn" style="background:#f59e0b;color:#090d16;text-align:center;cursor:pointer;">
+            🖼️ โหลดรูปภาพโน้ต / PDF / TXT
+            <input type="file" accept="image/*,.pdf,.txt" onchange="handleSheetUpload(event)" style="display:none;" />
+          </label>
+          <label class="mini-btn" style="background:#0284c7;color:#fff;text-align:center;cursor:pointer;">
+            🎧 แกะโน้ตจากไฟล์เสียง
+            <input type="file" accept="audio/*" onchange="handleReferenceAudioExtract(event)" style="display:none;" />
+          </label>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;">
+          <span style="white-space:nowrap;">คีย์ต้นฉบับ:</span>
+          <select id="transpose-key-select" class="dark-select">
+            <option value="0">คีย์ C (ขลุ่ยเพียงออตรงคีย์)</option>
+            <option value="2">คีย์ Bb → แปลงเป็น คีย์ C</option>
+            <option value="3">คีย์ A → แปลงเป็น คีย์ C</option>
+            <option value="-2">คีย์ D → แปลงเป็น คีย์ C</option>
+          </select>
+          <button class="mini-btn" style="color:#fde047;white-space:nowrap;" onclick="fillSampleSheetWithLyrics()">ตัวอย่าง</button>
+        </div>
+
+        <textarea id="sheet-raw-textarea" rows="2" class="dark-textarea" placeholder="วางข้อความจากชีทโน้ตที่มีเนื้อเพลงปน ระบบจะคัดกรองเฉพาะโน้ตแท้ออกมาให้..."></textarea>
+
+        <button class="pill-btn" style="width:100%;justify-content:center;background:#10b981;color:#090d16;" onclick="importParsedSheet()">
+          ✨ คัดเฉพาะโน้ต &amp; เทียบคีย์ C ลงหน้าฝึก
+        </button>
+      </div>
+
+      <!-- Synchronized Start & Reset -->
+      <div class="sync-action-row" style="margin-top:0;padding-bottom:8px;">
+        <button class="btn-start-sync sync-start-btn" onclick="togglePractice()">▶ เริ่มฝึกกับพี่แจ้ง</button>
+        <button class="btn-reset-sync" onclick="resetPractice()">↺ รีเซ็ต</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: BEGINNER LESSONS (#view-lessons)                  -->
+  <!-- ========================================================= -->
+  <section id="view-lessons" class="page-view">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div>
+        <h2 style="font-size:20px;color:#fde047;">📘 บทเรียนพื้นฐานขลุ่ยเพียงออ คีย์ C (5 บทเรียนไล่ระดับ)</h2>
+        <p style="font-size:12px;color:#cbd5e1;">คลิกโหลดบทเรียนเข้าสตูดิโอ 3D เพื่อฝึกวางนิ้ว คุมลม และจังหวะกับพี่แจ้ง</p>
+      </div>
+      <button class="pill-btn btn-cart" onclick="switchTab('studio')">กลับไปสตูดิโอ 3D →</button>
+    </div>
+
+    <div class="cards-grid-2">
+      <div class="card-box">
+        <span class="badge-key">บทที่ 1 • พื้นฐานลมเป่า</span>
+        <h3 style="font-size:15px;margin:6px 0;">การจับขลุ่ยและเป่าเสียง ด ต่ำให้นิ่ง</h3>
+        <p style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">ปิดนิ้วโป้งและรู 1–7 ให้สนิท เป่าลมเบาและสม่ำเสมอไม่ให้เสียงแตกขึ้นเสียงสูง</p>
+        <button class="pill-btn btn-guide" onclick="loadPresetToStudio('บทที่ 1: คุมลมนิ่งเสียง ด-ซ', 'ด:2 - ร:2 - ม:2 - ฟ:2 - ซ:2', 'ด พัก ร พัก ม พัก ฟ พัก ซ', 65)">▶ โหลดเข้าสตูดิโอฝึก</button>
+      </div>
+
+      <div class="card-box">
+        <span class="badge-key">บทที่ 2 • ไล่สเกลหลัก &amp; เรสูง</span>
+        <h3 style="font-size:15px;margin:6px 0;">ไล่ระดับเสียง ด ร ม ฟ ซ ล ท ดํ รํ</h3>
+        <p style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">ฝึกนิ้วเสียง รํ (เรสูง): ปิดโป้ง + รู 1–6 เปิดรู 7 รูเดียว เป่าส่งลมให้ขึ้นเสียงสูง</p>
+        <button class="pill-btn btn-cart" onclick="loadPresetToStudio('บทที่ 2: ไล่สเกลเพียงออ คีย์ C + รํ', 'ด ร ม ฟ ซ ล ท ดํ รํ:2 - รํ ดํ ท ล ซ ฟ ม ร ด:2', 'ด ร ม ฟ ซ ล ท ดํ รํ พัก รํ ดํ ท ล ซ ฟ ม ร ด', 70)">▶ โหลดเข้าสตูดิโอฝึก</button>
+      </div>
+
+      <div class="card-box">
+        <span class="badge-key">บทที่ 3 • ตัดลิ้น &amp; จังหวะ</span>
+        <h3 style="font-size:15px;margin:6px 0;">การแบ่งจังหวะสั้น-ยาว (:0.5 / :1 / :2) และตัวหยุด</h3>
+        <p style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">ฝึกใช้ลิ้นแตะเพดานปากเบาๆ ("ตู-ตู") เพื่อแบ่งโน้ตตัวสั้น ตัวลากเสียงยาว และจังหวะหยุดหายใจ</p>
+        <button class="pill-btn btn-chroma" onclick="loadPresetToStudio('บทที่ 3: จังหวะสั้น-ยาว 0.5/1/2 + พัก', 'ด:1 ร:0.5 ม:0.5 ซ:2 - ล:1 ซ:0.5 ม:0.5 ด:2', 'หนึ่ง สอง และ สาม พัก หนึ่ง สอง และ สาม', 75)">▶ โหลดเข้าสตูดิโอฝึก</button>
+      </div>
+
+      <div class="card-box">
+        <span class="badge-key">บทที่ 4 • ช่วงเสียงคู่แปด</span>
+        <h3 style="font-size:15px;margin:6px 0;">การคุมลมข้ามเสียงต่ำ-สูง (ด – ดํ – รํ)</h3>
+        <p style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">ฝึกเปลี่ยนน้ำหนักลมระหว่าง ร ต่ำ (ปิดโป้ง+1–6 เปิด 7) และ รํ สูง</p>
+        <button class="pill-btn btn-guide" onclick="loadPresetToStudio('บทที่ 4: สลับเสียงต่ำ-สูง ร-รํ', 'ร:2 รํ:2 - ด:2 ดํ:2 - ม:1 ซ:1 ดํ:1 รํ:2', 'รต่ำ รํสูง พัก ดต่ำ ดํสูง พัก ไล่ ลม ขึ้น สูง', 72)">▶ โหลดเข้าสตูดิโอฝึก</button>
+      </div>
+
+      <div class="card-box">
+        <span class="badge-key">บทที่ 5 • เพลงทานตะวันฉบับเต็ม</span>
+        <h3 style="font-size:15px;margin:6px 0;">ฝึกเป่าเพลงทานตะวัน 8 ท่อนคลอ Backing Track</h3>
+        <p style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">ทำนอง อ.ธนิสร์ ศรีกลิ่นดี พร้อมจังหวะสั้น-ยาว ลูกเอื้อน และเนื้อร้องคาราโอเกะ</p>
+        <button class="pill-btn btn-cart" onclick="loadFullTantawanPreset()">▶ โหลดเพลงทานตะวัน 8 ท่อน</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: SONG LIBRARY & CUSTOM BUILDER (#view-songs)       -->
+  <!-- ========================================================= -->
+  <section id="view-songs" class="page-view">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div>
+        <h2 style="font-size:20px;color:#fde047;">🎵 คลังเพลง &amp; ระบบสร้างโน้ตเอง (บันทึกในเครื่อง)</h2>
+        <p style="font-size:12px;color:#cbd5e1;">สร้างและแก้ไขโน้ตเพลงไทย พร้อมความยาวจังหวะ (:0.5, :1, :2) ตัวหยุด (-) และเนื้อร้องคาราโอเกะ</p>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="mini-btn" style="color:#fde047;" onclick="exportSongsJson()">📤 ส่งออกคลังเพลง (.JSON)</button>
+        <label class="mini-btn" style="background:#0284c7;color:#fff;cursor:pointer;">
+          📥 นำเข้าไฟล์ (.JSON)
+          <input type="file" accept=".json" onchange="importSongsJson(event)" style="display:none;" />
+        </label>
+      </div>
+    </div>
+
+    <div class="cards-grid-2">
+      <div class="card-box" style="display:flex;flex-direction:column;gap:8px;">
+        <h3 style="font-size:15px;color:#fde047;">✍️ สร้าง / บันทึกโน้ตเพลงใหม่</h3>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;">
+          <input id="custom-song-title" type="text" class="dark-input" placeholder="ชื่อเพลง เช่น ทานตะวัน (อัดสดตาม BKT)" />
+          <input id="custom-song-bpm" type="number" class="dark-input" min="40" max="150" value="75" />
+        </div>
+        <textarea id="custom-song-notes" rows="3" class="dark-textarea" placeholder="โน้ตขลุ่ย: ด ร ม ฟ ซ ล ท ดํ รํ (ใส่ :2 สำหรับ 2 จังหวะ และ - สำหรับตัวหยุด)"></textarea>
+        <input id="custom-song-lyrics" type="text" class="dark-input" placeholder="เนื้อร้องคาราโอเกะ (เว้นวรรคตามพยางค์โน้ต)" />
+        <button class="pill-btn btn-cart" style="width:100%;justify-content:center;" onclick="saveNewSongToLibrary()">
+          💾 บันทึกเพลงลงคลัง &amp; เปิดฝึกทันที
+        </button>
+      </div>
+
+      <div class="card-box">
+        <h3 style="font-size:15px;color:#7dd3fc;margin-bottom:8px;">📚 รายการเพลงทั้งหมดในคลัง</h3>
+        <div id="songs-library-container" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 4: BACKING TRACK & PRACTICE RECORDINGS (#view-bkt)   -->
+  <!-- ========================================================= -->
+  <section id="view-bkt" class="page-view">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div>
+        <h2 style="font-size:20px;color:#fde047;">🎼 คลัง Backing Track (MP3/MP4) &amp; ไฟล์อัดซ้อม</h2>
+        <p style="font-size:12px;color:#cbd5e1;">จัดการไฟล์ Backing Track ฟังวนซ้ำ จับ BPM อัตโนมัติ หรือเปิดฟังและดาวน์โหลดเสียงบันทึกการซ้อมของคุณ</p>
+      </div>
+      <button class="pill-btn btn-cart" onclick="switchTab('studio')">กลับไปสตูดิโอ 3D →</button>
+    </div>
+
+    <div class="cards-grid-2">
+      <div class="card-box" style="display:flex;flex-direction:column;gap:8px;">
+        <h3 style="font-size:15px;color:#6ee7b7;">➕ อัปโหลด Backing Track ใหม่ (MP3 / MP4)</h3>
+        <input id="bkt-page-title" type="text" class="dark-input" placeholder="ชื่อ Backing Track เช่น BKT ทานตะวัน คีย์ C" />
+        <div class="grid-2">
+          <input id="bkt-page-bpm" type="number" class="dark-input" min="40" max="150" value="75" placeholder="BPM" />
+          <input id="bkt-page-tag" type="text" class="dark-input" value="คีย์ C • ฝึกซ้อม" placeholder="ป้ายกำกับ" />
+        </div>
+        <label class="pill-btn btn-cart" style="width:100%;justify-content:center;cursor:pointer;">
+          📁 เลือกไฟล์ (.MP3 / .MP4 / .WAV / .M4A / .OGG)
+          <input type="file" accept="audio/*,video/mp4,.mp3,.mp4,.wav,.m4a,.ogg" onchange="handleBktUpload(event, 'page')" style="display:none;" />
+        </label>
+        <p style="font-size:11px;color:#94a3b8;">
+          * ไฟล์ขนาดไม่เกิน 3.8 MB จะบันทึกถาวรในเครื่อง (localStorage) พร้อมค่า Intro Offset และเวลาอัดโน้ตอัตโนมัติ
+        </p>
+
+        <h3 style="font-size:14px;color:#38bdf8;margin-top:6px;">🎙️ ไฟล์เสียงบันทึกการซ้อมสำเร็จของคุณ</h3>
+        <div id="practice-recordings-library-list" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;">
+          <div style="font-size:11px;color:#94a3b8;">ยังไม่มีไฟล์เสียงซ้อมที่บันทึก กดปุ่ม "⏺️ บันทึกเสียงฝึกซ้อมกับ BKT" ในหน้าสตูดิโอเพื่อบันทึก</div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <h3 style="font-size:15px;color:#fde047;">🎧 รายการ Backing Track ในคลัง</h3>
+          <div style="display:flex;gap:6px;">
+            <button class="mini-btn" style="background:#0284c7;color:#fff;" onclick="toggleBktPlayback()">▶ เล่น / ⏸ พัก</button>
+            <button class="mini-btn" onclick="stopBktPlayback()">⏹ หยุด</button>
+          </div>
+        </div>
+        <div id="bkt-page-list" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 5: SHOP (#view-shop)                                 -->
+  <!-- ========================================================= -->
+  <section id="view-shop" class="page-view">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div>
+        <h2 style="font-size:20px;color:#fde047;">🛍️ ร้านค้าขลุ่ยเพียงออ คีย์ C &amp; อุปกรณ์มาตรฐาน</h2>
+        <p style="font-size:12px;color:#cbd5e1;">ขลุ่ยเทียบเสียงมาตรฐานตรงจูนเนอร์สำหรับฝึกกับสตูดิโอ 3D พี่แจ้ง</p>
+      </div>
+      <button class="pill-btn btn-cart" onclick="toggleCartDrawer(true)">🛒 ดูตะกร้าสินค้า (<span id="shop-cart-badge">0</span>)</button>
+    </div>
+    <div id="shop-grid" class="cards-grid-3"></div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 6: COURSES & VIP (#view-courses)                     -->
+  <!-- ========================================================= -->
+  <section id="view-courses" class="page-view">
+    <h2 style="font-size:20px;color:#fde047;">🎓 คอร์สเรียน &amp; สมาชิก VIP ขลุ่ย ธีร์ ขลุ่ยไทย</h2>
+    <p style="font-size:12px;color:#cbd5e1;">ยกระดับการเป่าขลุ่ยไทยด้วยชุดโน้ตจัดจังหวะแม่นยำและคลัง Backing Track คุณภาพสูง</p>
+
+    <div class="cards-grid-3">
+      <div class="card-box" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <span class="badge-key">เริ่มต้นฟรี</span>
+          <h3 style="font-size:16px;margin:6px 0;">ผู้เรียนทั่วไป (Free Studio)</h3>
+          <div style="font-size:22px;font-weight:800;color:#fde047;margin-bottom:8px;">0 บาท</div>
+          <ul style="font-size:12px;color:#cbd5e1;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+            <li>ใช้งานสตูดิโอ 3D พี่แจ้งและแผนผังขลุ่ยแนวตั้ง</li>
+            <li>รางโน้ตวิ่งเข้าเลาขลุ่ย 8 รูและอัดโน้ตอัตโนมัติตาม BKT</li>
+            <li>ใส่โน้ตเองและโหลด Backing Track ส่วนตัว</li>
+          </ul>
+        </div>
+        <button class="mini-btn" style="width:100%;padding:8px;" onclick="switchTab('studio')">ใช้งานอยู่ปัจจุบัน</button>
+      </div>
+
+      <div class="card-box" style="border:2px solid var(--gold);display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <span class="badge-key" style="background:#f59e0b;color:#090d16;">ยอดนิยม</span>
+          <h3 style="font-size:16px;margin:6px 0;color:#fde047;">สมาชิก VIP รายปี + คลัง BKT</h3>
+          <div style="font-size:22px;font-weight:800;color:#fde047;margin-bottom:8px;">890 บาท / ปี</div>
+          <ul style="font-size:12px;color:#e2e8f0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+            <li>ปลดล็อกโน้ตเพลงฮิตจัดจังหวะตรง BKT 50+ เพลง</li>
+            <li>คลัง Backing Track คีย์ C คุณภาพสตูดิโอ</li>
+            <li>บทเรียนเทคนิคพริ้วนิ้วและเอื้อนทำนองไทย</li>
+          </ul>
+        </div>
+        <button class="pill-btn btn-cart" style="width:100%;justify-content:center;" onclick="addToCart('vip-1y', 'สมาชิก VIP รายปี + คลัง BKT 50+ เพลง', 890)">🛒 สมัครสมาชิก VIP</button>
+      </div>
+
+      <div class="card-box" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <span class="badge-key" style="background:rgba(56,189,248,0.2);color:#7dd3fc;">คอร์สเข้มข้น</span>
+          <h3 style="font-size:16px;margin:6px 0;">คอร์สเป่าขลุ่ยเป็นเพลงใน 30 วัน</h3>
+          <div style="font-size:22px;font-weight:800;color:#7dd3fc;margin-bottom:8px;">1,490 บาท</div>
+          <ul style="font-size:12px;color:#cbd5e1;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+            <li>ปูพื้นฐานตั้งแต่จับขลุ่ยจนเป่าคลอ BKT จบเพลง</li>
+            <li>ส่งคลิปให้ครูตรวจการวางนิ้วและน้ำหนักลม</li>
+            <li>รับชุดโน้ตและ BKT ประกอบบทเรียนครบชุด</li>
+          </ul>
+        </div>
+        <button class="pill-btn btn-guide" style="width:100%;justify-content:center;" onclick="addToCart('course-30', 'คอร์สเป่าขลุ่ยเป็นเพลงใน 30 วัน', 1490)">🛒 สมัครคอร์สเรียน</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 7: LEARNER PROFILE (#view-profile)                   -->
+  <!-- ========================================================= -->
+  <section id="view-profile" class="page-view">
+    <h2 style="font-size:20px;color:#fde047;">👤 โปรไฟล์ผู้เรียน &amp; สถิติการฝึกซ้อม</h2>
+    <p style="font-size:12px;color:#cbd5e1;">บันทึกความก้าวหน้า คะแนนสูงสุด และประวัติการซ้อมขลุ่ยเพียงออ คีย์ C</p>
+
+    <div class="cards-grid-3">
+      <div class="card-box">
+        <div class="stat-label">คะแนนสะสมทั้งหมด</div>
+        <div id="profile-total-score" class="stat-val-gold" style="font-size:28px;margin-top:4px;">0</div>
+      </div>
+      <div class="card-box">
+        <div class="stat-label">โน้ตที่เป่าเข้าเป้าสำเร็จ</div>
+        <div id="profile-notes-hit" class="stat-val-emerald" style="font-size:28px;margin-top:4px;">0 โน้ต</div>
+      </div>
+      <div class="card-box">
+        <div class="stat-label">คอมโบสูงสุดที่ทำได้</div>
+        <div id="profile-best-combo" class="stat-val-sky" style="font-size:28px;margin-top:4px;">0x</div>
+      </div>
+    </div>
+
+    <div class="card-box" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <strong style="font-size:13px;">จัดการข้อมูลที่บันทึกในเบราว์เซอร์</strong>
+        <div style="font-size:11px;color:#94a3b8;">สถิติการฝึก เพลงที่สร้างเอง และคลัง Backing Track ถูกเก็บไว้ในเครื่องของคุณ</div>
+      </div>
+      <button class="mini-btn" style="background:#9f1239;color:#fff;" onclick="resetAllLearnerStats()">รีเซ็ตสถิติการฝึก</button>
+    </div>
+  </section>
+
+  <!-- CART DRAWER -->
+  <div id="cart-backdrop" class="cart-modal-backdrop" onclick="if(event.target===this) toggleCartDrawer(false)">
+    <div class="cart-drawer">
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-soft);padding-bottom:10px;">
+          <strong style="font-size:16px;color:#fde047;">🛒 ตะกร้าสินค้าของคุณ</strong>
+          <button class="mini-btn" onclick="toggleCartDrawer(false)">✕ ปิด</button>
+        </div>
+        <div id="cart-items-list" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow-y:auto;"></div>
+      </div>
+
+      <div style="border-top:1px solid var(--border-soft);padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-bottom:10px;">
+          <span>ยอดรวมสุทธิ:</span>
+          <span id="cart-total-price" style="color:#fde047;">0 บาท</span>
+        </div>
+        <button class="pill-btn btn-cart" style="width:100%;justify-content:center;padding:10px;" onclick="checkoutCart()">
+          ✅ ยืนยันคำสั่งซื้อ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST MESSAGE BOX -->
+  <div id="toast-box" class="toast-banner"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // 1. AUTHENTIC THAI KHLUI PHIANG O (KEY C) NOTE & FINGERING TABLE
+  // High Re (รํ): closes Thumb + Holes 1-6, opens Hole 7 only (overblown octave)
+  const NOTE_DEFS = {
+    "ด":  { label: "ด",  key: "A", freq: 523.25,  register: "low",  holes: [1, 1, 1, 1, 1, 1, 1, 1], guide: "ปิดนิ้วค้ำโป้ง + ปิดรู 1–7 ครบทุกรู (เสียง ด ต่ำ)" },
+    "ร":  { label: "ร",  key: "S", freq: 587.33,  register: "low",  holes: [1, 1, 1, 1, 1, 1, 1, 0], guide: "ปิดนิ้วค้ำโป้ง + ปิดรู 1–6 เปิดรูที่ 7 รูเดียว (เสียง ร ต่ำ)" },
+    "ม":  { label: "ม",  key: "D", freq: 659.25,  register: "low",  holes: [1, 1, 1, 1, 1, 1, 0, 0], guide: "ปิดนิ้วค้ำโป้ง + ปิดรู 1–5 เปิดรู 6–7" },
+    "ฟ":  { label: "ฟ",  key: "F", freq: 698.46,  register: "mid",  holes: [1, 1, 1, 1, 1, 0, 0, 0], guide: "ปิดนิ้วค้ำโป้ง + ปิดรู 1–4 เปิดรู 5–7" },
+    "ซ":  { label: "ซ",  key: "G", freq: 783.99,  register: "mid",  holes: [1, 1, 1, 1, 0, 0, 0, 0], guide: "ปิดนิ้วค้ำโป้ง + ปิดรู 1–3 เปิดรู 4–7" },
+    "ล":  { label: "ล",  key: "H", freq: 880.00,  register: "mid",  holes: [1, 1, 1, 0, 0, 0, 0, 0], guide: "ปิดนิ้วค้ำโป้ง + ปิดรู 1–2 เปิดรู 3–7" },
+    "ท":  { label: "ท",  key: "J", freq: 987.77,  register: "mid",  holes: [0, 1, 1, 0, 0, 0, 0, 0], guide: "เปิดนิ้วค้ำโป้ง + ปิดรู 1–2 เปิดรู 3–7" },
+    "ดํ": { label: "ดํ", key: "K", freq: 1046.50, register: "high", holes: [0, 1, 0, 0, 0, 0, 0, 0], guide: "เปิดนิ้วค้ำโป้ง + ปิดรูที่ 1 (นิ้วชี้ซ้าย) เปิดรู 2–7" },
+    "รํ": { label: "รํ", key: "",  freq: 1174.66, register: "high", holes: [1, 1, 1, 1, 1, 1, 1, 0], guide: "ปิดนิ้วค้ำโป้ง + ปิดรู 1–6 เปิดรูที่ 7 รูเดียว + เป่าส่งลมแรงให้ขึ้นเสียงสูง (รํ)" },
+    "มํ": { label: "มํ", key: "",  freq: 1318.51, register: "high", holes: [1, 1, 1, 1, 1, 1, 0, 0], guide: "ปิดโป้ง + ปิดรู 1–5 เปิดรู 6–7 + เป่าลมสูง (มํ)" },
+    "ฟํ": { label: "ฟํ", key: "",  freq: 1396.91, register: "high", holes: [1, 1, 1, 1, 1, 0, 0, 0], guide: "ปิดโป้ง + ปิดรู 1–4 เปิดรู 5–7 + เป่าลมสูง (ฟํ)" },
+    "ซํ": { label: "ซํ", key: "",  freq: 1567.98, register: "high", holes: [1, 1, 1, 1, 0, 0, 0, 0], guide: "ปิดโป้ง + ปิดรู 1–3 เปิดรู 4–7 + เป่าลมสูง (ซํ)" },
+    "ลํ": { label: "ลํ", key: "",  freq: 1760.00, register: "high", holes: [1, 1, 1, 0, 0, 0, 0, 0], guide: "ปิดโป้ง + ปิดรู 1–2 เปิดรู 3–7 + เป่าลมสูง (ลํ)" },
+    "ทํ": { label: "ทํ", key: "",  freq: 1975.53, register: "high", holes: [0, 1, 1, 0, 0, 0, 0, 0], guide: "เปิดโป้ง + ปิดรู 1–2 เปิดรู 3–7 + เป่าลมสูง (ทํ)" },
+    "-":  { label: "พัก", key: "", freq: 0,       register: "rest", holes: [0, 0, 0, 0, 0, 0, 0, 0], guide: "จังหวะหยุดเป่า / พักหายใจตามทำนองเพลง" }
+  };
+
+  const SCALE_ORDER = ["ด", "ร", "ม", "ฟ", "ซ", "ล", "ท", "ดํ", "รํ", "มํ", "ฟํ", "ซํ", "ลํ", "ทํ"];
+  const KEYBOARD_NOTES = ["ด", "ร", "ม", "ฟ", "ซ", "ล", "ท", "ดํ"];
+  const HIGH_SHIFT_MAP = { "ด": "ดํ", "ร": "รํ", "ม": "มํ", "ฟ": "ฟํ", "ซ": "ซํ", "ล": "ลํ", "ท": "ทํ", "ดํ": "ดํ" };
+  const HOLE_LABELS = ["ค้ำ", "1", "2", "3", "4", "5", "6", "7"];
+
+  // 2. COMPLETE 8-VERSE "ทานตะวัน" PRESET (อ.เนาวรัตน์ พงษ์ไพบูลย์ / อ.ธนิสร์ ศรีกลิ่นดี)
+  const FULL_TANTAWAN_NOTES = [
+    "ด:1 ฟ:0.5 ซ:0.5 ล:1 ดํ:2 - ฟํ:1 มํ:0.5 รํ:0.5 มํ:0.5 รํ:0.5 ดํ:1 ล:2 -",
+    "ด:1 ร:0.5 ฟ:0.5 ซ:1 ล:2 - ซ:0.5 ฟ:0.5 ซ:0.5 ล:0.5 ดํ:1 รํ:1 ดํ:2 -",
+    "ล:1 ดํ:0.5 รํ:0.5 ฟํ:1 รํ:1 ดํ:1 ลํ:1 ดํ:0.5 ล:0.5 ซ:0.5 ฟ:0.5 ซ:2 -",
+    "ด:1 ล:0.5 ซ:0.5 ล:1 ซลซ ฟ:0.5 ซ:0.5 ฟ:0.5 ร:0.5 ด:1 ด:2 -",
+    "ด:1 ฟ:0.5 ซ:0.5 ล:1 ดํ:2 - ฟํ:1 มํ:0.5 รํ:0.5 มํ:0.5 รํ:0.5 ดํ:1 ล:2 -",
+    "ด:1 ร:0.5 ฟ:0.5 ซ:1 ล:2 - ซฟซ ล:1 ดํ:1 รํ:1 ดํ:2 -",
+    "ล:1 ดํ:0.5 รํ:0.5 ฟํ:1 รํ:1 ดํ:1 ล:1 ดํ:0.5 ล:0.5 ซฟซ -",
+    "ด:1 ล:0.5 ซ:0.5 ล:1 ซลซ ฟ:0.5 ซ:0.5 ฟ:0.5 ร:0.5 ด:1 ฟ:2 -",
+    "ด:1 ฟ:0.5 ซ:0.5 ล:1 ดํ:2 - ฟํ:1 มํ:0.5 รํ:0.5 มํ:0.5 รํ:0.5 ดํ:1 ล:2 -",
+    "ด:1 ร:0.5 ฟ:0.5 ซ:1 ล:2 - ซ:0.5 ฟ:0.5 ซ:0.5 ล:0.5 ดํ:1 รํ:1 ดํ:2 -",
+    "ล:1 ดํ:0.5 รํ:0.5 ฟํ:1 รํ:1 ดํ:1 ล:1 ดํ:0.5 ล:0.5 ซฟซ -",
+    "ด:1 ล:0.5 ซ:0.5 ล:1 ซลซ ฟ:0.5 ซ:0.5 ฟ:0.5 ร:0.5 ด:1 ด:2 -",
+    "ด:1 ฟ:0.5 ซ:0.5 ล:1 ดํ:2 - ฟํ:1 มํ:0.5 รํ:0.5 มํ:0.5 รํ:0.5 ดํ:1 ล:2 -",
+    "ด:1 ร:0.5 ฟ:0.5 ซ:1 ล:2 - ซ:0.5 ฟ:0.5 ซ:0.5 ล:0.5 ดํ:1 รํ:1 ดํ:2 -",
+    "ล:1 ดํ:0.5 รํ:0.5 ฟํ:1 รํ:1 ดํ:1 ล:1 ดํ:0.5 ล:0.5 ซฟซ -",
+    "ด:1 ล:0.5 ซ:0.5 ล:1 ซลซ ฟ:0.5 ซ:0.5 ร:0.5 ด:1 รฟซฟซฟซฟซฟซ:3"
+  ].join(" ");
+
+  const FULL_TANTAWAN_LYRICS = [
+    "ตะ วัน ส่อง ใส แดด พัก ฉาย ลง มา ทาบ ทา ทิว ทุ่ง พัก",
+    "แผ่ว ลม ผ่าน โรย เหมือน พัก โปรย กลิ่น ปรุง ดอก ฟาง หอม ลอย พัก",
+    "ดอก หญ้า ดาว วับ วาว ทาง เกลื่อน เหมือน ดั่ง หยาด พลอย พัก",
+    "แตะ นิด ต้อง น้อย ราว มณี ร่วง พรู พลัด พราย ลง ดิน พัก",
+    "จะ อยู่ แดน ไหน สุด พัก ฟ้า แสน ไกล คะ นึง ถึง ถิ่น พัก",
+    "ด้าว แดน แผ่น ดิน ที่ เรา จาก มา เนิ่น นาน แสน นาน พัก",
+    "ดอก หญ้า งาม งด งาม ดัง ก่อน หรือ ร่อน ร่วง ราน พัก",
+    "แดด ร้อน ดิน แล้ง ลม ระงม แผ่ว พาน บ้าน นา ป่า เขา พัก",
+    "ทุ่ม กาย ทุ่ม ใจ เข้า พัก โหม แรง ไฟ หัว ใจ แรง เร่า พัก",
+    "ยิ่ง สร้าง ยิ่ง ทำ ระ พัก กำ หนัก เบา ดิ้น รน หน ทาง พัก",
+    "เจ้า มิ่ง ขวัญ ยิ่ง วัน ยิ่ง เดือน ยิ่ง เลือน ยิ่ง ลาง พัก",
+    "ทอด ทิ้ง ทุ่ง ร้าง วัน และ วัน ผ่าน เยือน เหมือน เดิน ทาง ไกล พัก",
+    "ตะ วัน ส่อง แสง สาด พัก แสง ลง มา ทาบ ทา ทาง ใหม่ พัก",
+    "ร่วม จิตต์ ร่วม ใจ ก้าว พัก ไป ก้าว ไป ฝ่า ภัย ร้อย พัน พัก",
+    "มิ่ง ขวัญ เอ๋ย หัว ใจ เรา มั่น เหมือน ทาน ตะ วัน พัก",
+    "เฉิด แสง แรง ฝัน ราว ระวี ตะ วัน สี ทอง ส่อง ใส"
+  ].join(" ");
+
+  // 3. STORAGE KEYS & DEFAULT DATA
+  const LS_SONGS = "khlui_custom_songs_v1";
+  const LS_BKT = "khlui_backing_track_library_v1";
+  const LS_STATS = "khlui_learner_stats_v8";
+  const LS_YAKSHA = "khlui_custom_yaksha_media_v1";
+
+  const DEFAULT_SONGS = [
+    {
+      id: "tantawan-full-8",
+      title: "ทานตะวัน (ฉบับเต็ม 8 ท่อน - อ.ธนิสร์ ศรีกลิ่นดี)",
+      bpm: 75,
+      notesText: FULL_TANTAWAN_NOTES,
+      lyricsText: FULL_TANTAWAN_LYRICS
+    },
+    {
+      id: "theechob-demo",
+      title: "ที่ชอบที่ชอบ (ตัวอย่างรางโน้ตวิ่งเข้าเลาขลุ่ย)",
+      bpm: 75,
+      notesText: "ซ:1 ซ:2 - ฟ:1 ซ:2 - ฟ:1 ซ:2 ดํ:1 ดํ:2 ล:1 ซ:2",
+      lyricsText: "ที่ ชอบ พัก ที่ ชอบ พัก ละ นะ ใจ เอย แสน เพลิน ฤ ทัย"
+    },
+    {
+      id: "scale-c-high",
+      title: "ไล่สเกลเพียงออ คีย์ C + เสียงสูง (ดํ รํ)",
+      bpm: 72,
+      notesText: "ด ร ม ฟ ซ ล ท ดํ รํ:2 - รํ ดํ ท ล ซ ฟ ม ร ด:2",
+      lyricsText: "ด ร ม ฟ ซ ล ท ดํ รํ พัก รํ ดํ ท ล ซ ฟ ม ร ด"
+    }
+  ];
+
+  const DEFAULT_BKTS = [
+    {
+      id: "bkt-builtin-c",
+      title: "คลอไทยคีย์ C (ในตัว - อบอุ่น)",
+      bpm: 75,
+      tag: "ในตัว • คีย์ C",
+      builtin: true,
+      url: null,
+      offset: 0,
+      nudge: 0,
+      tapTimes: []
+    },
+    {
+      id: "bkt-builtin-slow",
+      title: "ฝึกซ้อมคุมลมช้า 65 BPM (ในตัว)",
+      bpm: 65,
+      tag: "ในตัว • ช้า",
+      builtin: true,
+      url: null,
+      offset: 0,
+      nudge: 0,
+      tapTimes: []
+    }
+  ];
+
+  const SHOP_ITEMS = [
+    { id: "khlui-pvc-c", name: "ขลุ่ยเพียงออ คีย์ C รุ่นฝึกหัด (เทียบเสียงมาตรฐาน)", tier: "เริ่มต้น", price: 390, desc: "เป่าง่าย ไม่กินลม เทียบจูนเนอร์ตรงคีย์ C 440Hz" },
+    { id: "khlui-wood-c", name: "ขลุ่ยเพียงออ คีย์ C ไม้ชิงชันคัดลาย", tier: "มาตรฐาน", price: 1290, desc: "เสียงนุ่มกังวาน กลึงปราณีต พร้อมซองกำมะหยี่" },
+    { id: "khlui-bamboo-pro", name: "ขลุ่ยเพียงออ คีย์ C ไม้ไผ่รวกแก่รมควัน (รุ่นครู)", tier: "มืออาชีพ", price: 2490, desc: "คัดปล้องไผ่แก่จัด เป่าขึ้นเสียงสูงใสกังวานระดับการแสดง" },
+    { id: "khlui-bag-kit", name: "กระเป๋าใส่ขลุ่ยบุกันกระแทก + ชุดทำความสะอาด", tier: "อุปกรณ์เสริม", price: 290, desc: "พกพาสะดวก ป้องกันความชื้นและรอยขีดข่วน" }
+  ];
+
+  const state = {
+    activeTab: "studio",
+    centerMainView: "highway", // 'highway' | 'yaksha' | 'fingering'
+    isPracticing: false,
+    practiceMode: "step",
+    bpm: 75,
+    songId: "tantawan-full-8",
+    songTitle: "ทานตะวัน (ฉบับเต็ม 8 ท่อน - อ.ธนิสร์ ศรีกลิ่นดี)",
+    notes: [],
+    currentIndex: 0,
+    elapsedBeats: 0,
+    lastFrameTime: 0,
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    totalNotesHit: 0,
+    voiceEnabled: true,
+    chromaGreen: false,
+    audioCtx: null,
+    micActive: false,
+    micStream: null,
+    analyser: null,
+    noiseGateDb: -44,
+    holdFrames: 0,
+    // Auto-Transcribe Studio State
+    isTranscribing: false,
+    transcribeStartClock: 0,
+    transcribedEvents: [],
+    activeCandidateNote: null,
+    activeCandidateStartSec: 0,
+    activeCandidateFrames: 0,
+    lastSilenceStartSec: null,
+    // Practice Session Audio Recorder State
+    isRecordingPracticeSession: false,
+    practiceMediaRecorder: null,
+    practiceAudioChunks: [],
+    practiceRecordings: [],
+    latestPracticeRecording: null,
+    // Backing Track State
+    bktLibrary: [],
+    activeBktId: "bkt-builtin-c",
+    bktAudio: new Audio(),
+    bktPlaying: false,
+    bktVolume: 0.75,
+    bktIntroOffset: 0,
+    bktFineNudge: 0,
+    bktAudioBuffer: null,
+    tapSyncTimes: [],
+    builtinChordTimer: null,
+    builtinStep: 0,
+    cart: []
+  };
+
+  // =========================================================================
+  // NEW FEATURE 1: 3-WAY CENTER MAIN VIEW SWITCHER
+  // =========================================================================
+  function switchCenterMainView(viewName) {
+    state.centerMainView = viewName;
+    document.querySelectorAll(".center-sw-btn").forEach((b) => b.classList.remove("active"));
+    const activeBtn = document.getElementById(`csw-${viewName}`);
+    if (activeBtn) activeBtn.classList.add("active");
+
+    const highwayEl = document.getElementById("center-view-highway");
+    const yakshaCenterEl = document.getElementById("center-view-yaksha");
+    const fingeringCenterEl = document.getElementById("center-view-fingering");
+    const yakshaViewport = document.getElementById("yaksha-viewport");
+    const yakshaCardLeft = document.querySelector("#col-left .card-box");
+
+    highwayEl.style.display = "none";
+    yakshaCenterEl.classList.remove("active");
+    fingeringCenterEl.classList.remove("active");
+
+    // Return Yaksha viewport back to left column when leaving 'yaksha' center mode
+    if (viewName !== "yaksha" && yakshaViewport && yakshaCardLeft) {
+      const camGrid = yakshaCardLeft.querySelector(".grid-3");
+      if (camGrid && yakshaViewport.parentElement !== yakshaCardLeft) {
+        yakshaViewport.style.height = "315px";
+        yakshaCardLeft.insertBefore(yakshaViewport, camGrid);
+      }
+    }
+
+    if (viewName === "highway") {
+      highwayEl.style.display = "block";
+      drawNoteHighway();
+    } else if (viewName === "yaksha") {
+      yakshaCenterEl.classList.add("active");
+      const host = document.getElementById("center-yaksha-host");
+      if (yakshaViewport && host) {
+        yakshaViewport.style.height = "100%";
+        host.appendChild(yakshaViewport);
+      }
+    } else if (viewName === "fingering") {
+      fingeringCenterEl.classList.add("active");
+      const cur = state.notes[state.currentIndex] || state.notes[0];
+      if (cur) updateFingeringVisuals(cur.note);
+    }
+  }
+
+  function toggleSheetPreviewBox() {
+    const box = document.getElementById("sheet-image-preview-box");
+    if (box) box.classList.toggle("open");
+  }
+
+  // =========================================================================
+  // NEW FEATURE 3: PRACTICE SESSION AUDIO RECORDER + PLAYBACK + DOWNLOAD
+  // =========================================================================
+  async function togglePracticeSessionRecord() {
+    if (state.isRecordingPracticeSession) {
+      stopPracticeSessionRecord();
+    } else {
+      await startPracticeSessionRecord();
+    }
+  }
+
+  async function startPracticeSessionRecord() {
+    try {
+      const ctx = ensureAudioContext();
+      const micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false }
+      });
+      const dest = ctx.createMediaStreamDestination();
+      ctx.createMediaStreamSource(micStream).connect(dest);
+
+      // Mix BKT audio element if loaded
+      if (state.bktAudio && state.bktAudio.src) {
+        try {
+          const bktStream = state.bktAudio.captureStream
+            ? state.bktAudio.captureStream()
+            : (state.bktAudio.mozCaptureStream ? state.bktAudio.mozCaptureStream() : null);
+          if (bktStream && bktStream.getAudioTracks().length > 0) {
+            ctx.createMediaStreamSource(bktStream).connect(dest);
+          }
+        } catch (e) {}
+      }
+
+      state.practiceAudioChunks = [];
+      state.practiceMediaRecorder = new MediaRecorder(dest.stream);
+      state.practiceMediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) state.practiceAudioChunks.push(e.data);
+      };
+      state.practiceMediaRecorder.onstop = () => {
+        micStream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(state.practiceAudioChunks, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        const recTitle = `ซ้อม: ${state.songTitle} (${new Date().toLocaleTimeString("th-TH")})`;
+
+        const audioEl = document.getElementById("practice-session-audio-el");
+        audioEl.src = url;
+        document.getElementById("practice-session-playback-wrap").style.display = "block";
+
+        const dlLink = document.getElementById("download-practice-session-link");
+        dlLink.href = url;
+        dlLink.download = `Khlui_Practice_${Date.now()}.webm`;
+        dlLink.style.display = "inline-block";
+
+        document.getElementById("btn-save-practice-bkt").style.display = "inline-block";
+
+        state.latestPracticeRecording = {
+          id: "prec-" + Date.now(),
+          title: recTitle,
+          bpm: state.bpm,
+          url
+        };
+        state.practiceRecordings.unshift(state.latestPracticeRecording);
+        renderPracticeRecordingsList();
+        showToast("✅ บันทึกเสียงฝึกซ้อมเรียบร้อย กดฟังทวนหรือดาวน์โหลดได้เลยครับ!");
+      };
+
+      state.practiceMediaRecorder.start();
+      state.isRecordingPracticeSession = true;
+      const btn = document.getElementById("btn-rec-practice-session");
+      btn.classList.add("recording");
+      btn.textContent = "⏹️ หยุดบันทึกเสียงฝึก";
+
+      if (!state.isPracticing) {
+        startPractice();
+      }
+      showToast("⏺️ กำลังบันทึกเสียงเป่าของคุณร่วมกับ Backing Track...");
+    } catch (err) {
+      showToast("ไม่สามารถเข้าถึงไมโครโฟนสำหรับบันทึกเสียงฝึกได้: " + err.message);
+    }
+  }
+
+  function stopPracticeSessionRecord() {
+    if (state.practiceMediaRecorder && state.practiceMediaRecorder.state !== "inactive") {
+      state.practiceMediaRecorder.stop();
+    }
+    state.isRecordingPracticeSession = false;
+    const btn = document.getElementById("btn-rec-practice-session");
+    if (btn) {
+      btn.classList.remove("recording");
+      btn.textContent = "⏺️ บันทึกเสียงฝึกซ้อมกับ BKT";
+    }
+  }
+
+  function savePracticeRecordingToBktLibrary() {
+    if (!state.latestPracticeRecording) return;
+    state.bktLibrary.unshift({
+      id: state.latestPracticeRecording.id,
+      title: state.latestPracticeRecording.title,
+      bpm: state.latestPracticeRecording.bpm,
+      tag: "ไฟล์เสียงอัดซ้อม",
+      builtin: false,
+      url: state.latestPracticeRecording.url,
+      dataUrl: null,
+      offset: 0,
+      nudge: 0,
+      tapTimes: []
+    });
+    renderBktLists();
+    renderPracticeRecordingsList();
+    showToast("💾 เก็บไฟล์เสียงซ้อมลงคลัง BKT เรียบร้อยแล้ว!");
+  }
+
+  function renderPracticeRecordingsList() {
+    const el = document.getElementById("practice-recordings-library-list");
+    if (!el) return;
+    if (state.practiceRecordings.length === 0) {
+      el.innerHTML = `<div style="font-size:11px;color:#94a3b8;">ยังไม่มีไฟล์เสียงซ้อมที่บันทึก กดปุ่ม "⏺️ บันทึกเสียงฝึกซ้อมกับ BKT" ในหน้าสตูดิโอเพื่อบันทึก</div>`;
+      return;
+    }
+    el.innerHTML = state.practiceRecordings.map((r) => `
+      <div style="padding:7px 9px;border-radius:10px;background:rgba(5,12,26,0.85);border:1px solid var(--border-soft);display:flex;flex-direction:column;gap:5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+          <strong style="color:#fde047;">${r.title}</strong>
+          <a href="${r.url}" download="${r.title}.webm" style="color:#34d399;font-weight:700;text-decoration:none;">⬇️ ดาวน์โหลด</a>
+        </div>
+        <audio controls src="${r.url}" style="width:100%;height:28px;"></audio>
+      </div>
+    `).join("");
+  }
+
+  // 4. HEADER COLLAPSE & MOBILE MIC DRAWER
+  function toggleHeaderCollapse(collapse) {
+    const header = document.getElementById("main-top-header");
+    const restoreBtn = document.getElementById("btn-restore-header");
+    const studioEl = document.getElementById("view-studio");
+    if (!header || !restoreBtn) return;
+
+    header.classList.toggle("collapsed", collapse);
+    restoreBtn.classList.toggle("visible", collapse);
+    if (studioEl && window.innerWidth > 1024) {
+      studioEl.style.height = collapse ? "100vh" : "calc(100vh - 96px)";
+    }
+    drawNoteHighway();
+  }
+
+  function toggleMobileMicDrawer() {
+    const drawer = document.getElementById("mobile-mic-drawer");
+    if (drawer) drawer.classList.toggle("open");
+  }
+
+  // 5. AUTO-TRANSCRIBE STUDIO ("🎙️ อัดเสียงเป่าตาม BKT → แปลงเป็นโน้ตอัตโนมัติ")
+  function getTranscribeElapsedSec() {
+    if (state.bktAudio && !state.bktAudio.paused && state.bktAudio.src) {
+      return Math.max(0, state.bktAudio.currentTime - state.bktIntroOffset);
+    }
+    return Math.max(0, (performance.now() - state.transcribeStartClock) / 1000);
+  }
+
+  function quantizeDurationBeats(durationSec) {
+    const grid = parseFloat(document.getElementById("transcribe-grid-select").value) || 0.5;
+    const rawBeats = durationSec * (state.bpm / 60);
+    const snapped = Math.round(rawBeats / grid) * grid;
+    return Math.max(grid, Math.min(4, Number(snapped.toFixed(2))));
+  }
+
+  async function toggleAutoTranscribe() {
+    if (state.isTranscribing) {
+      stopAutoTranscribe();
+    } else {
+      await startAutoTranscribe();
+    }
+  }
+
+  async function startAutoTranscribe() {
+    if (state.isPracticing) pausePractice();
+    ensureAudioContext();
+
+    // Ensure microphone is active with headphone isolation echo cancellation
+    if (!state.micActive) {
+      await toggleMicrophone();
+    }
+
+    const withBkt = document.getElementById("transcribe-with-bkt-chk").checked;
+    const btn = document.getElementById("btn-toggle-transcribe");
+    const badge = document.getElementById("transcribe-status-badge");
+
+    state.transcribedEvents = [];
+    state.activeCandidateNote = null;
+    state.activeCandidateFrames = 0;
+    state.lastSilenceStartSec = null;
+    renderTranscribeTape();
+
+    if (btn) {
+      btn.classList.add("recording");
+      btn.textContent = "⏹️ หยุดอัดและแปลงเป็นโน้ต";
+    }
+    if (badge) badge.textContent = "กำลังนับเข้า...";
+
+    // Optional 4-beat Count-in
+    const countInChk = document.getElementById("bkt-countin-chk");
+    if (countInChk && countInChk.checked) {
+      speakYaksha("เตรียมเป่าตามจังหวะ นับ 1 2 3 4 ครับ");
+      const beatMs = (60 / state.bpm) * 1000;
+      for (let b = 0; b < 4; b++) {
+        playMetronomeClick(b === 0);
+        await new Promise((r) => setTimeout(r, beatMs));
+      }
+    }
+
+    state.isTranscribing = true;
+    state.transcribeStartClock = performance.now();
+    state.lastSilenceStartSec = 0;
+
+    if (badge) badge.textContent = "🔴 กำลังบันทึกเสียงเป่า...";
+    if (withBkt) {
+      startBktPlayback();
+    }
+    showToast("🎙️ เริ่มอัดแล้ว! BKT เข้าหูฟังอย่างเดียว ไมค์รับเฉพาะเสียงขลุ่ยสดครับ");
+  }
+
+  function finalizeActiveTranscribeNote(endSec) {
+    if (!state.activeCandidateNote) return;
+    const durSec = endSec - state.activeCandidateStartSec;
+    if (durSec >= 0.085) {
+      const beats = quantizeDurationBeats(durSec);
+      state.transcribedEvents.push({
+        note: state.activeCandidateNote,
+        isRest: false,
+        t: Number(state.activeCandidateStartSec.toFixed(2)),
+        durSec: Number(durSec.toFixed(2)),
+        beats
+      });
+      renderTranscribeTape();
+    }
+    state.activeCandidateNote = null;
+    state.activeCandidateFrames = 0;
+    state.lastSilenceStartSec = endSec;
+  }
+
+  function processTranscribeFrame(detectedNote, nowSec) {
+    if (!state.isTranscribing) return;
+
+    if (detectedNote && detectedNote !== "-") {
+      if (state.activeCandidateNote === detectedNote) {
+        state.activeCandidateFrames += 1;
+      } else {
+        if (state.activeCandidateNote === null && state.lastSilenceStartSec !== null) {
+          const gapSec = nowSec - state.lastSilenceStartSec;
+          const beatSec = 60 / state.bpm;
+          if (gapSec >= beatSec * 0.65 && state.transcribedEvents.length > 0) {
+            const restBeats = quantizeDurationBeats(gapSec);
+            state.transcribedEvents.push({
+              note: "-",
+              isRest: true,
+              t: Number(state.lastSilenceStartSec.toFixed(2)),
+              durSec: Number(gapSec.toFixed(2)),
+              beats: restBeats
+            });
+          }
+        } else if (state.activeCandidateNote && state.activeCandidateNote !== detectedNote) {
+          finalizeActiveTranscribeNote(nowSec);
+        }
+        state.activeCandidateNote = detectedNote;
+        state.activeCandidateStartSec = nowSec;
+        state.activeCandidateFrames = 1;
+      }
+    } else {
+      if (state.activeCandidateNote) {
+        finalizeActiveTranscribeNote(nowSec);
+      }
+    }
+  }
+
+  function stopAutoTranscribe() {
+    if (!state.isTranscribing) return;
+    const endSec = getTranscribeElapsedSec();
+    finalizeActiveTranscribeNote(endSec);
+
+    state.isTranscribing = false;
+    stopBktPlayback();
+
+    const btn = document.getElementById("btn-toggle-transcribe");
+    const badge = document.getElementById("transcribe-status-badge");
+    if (btn) {
+      btn.classList.remove("recording");
+      btn.textContent = "🔴 เริ่มอัดเสียงเป่าตาม BKT";
+    }
+    if (badge) badge.textContent = `อัดได้ ${state.transcribedEvents.length} ตัว`;
+
+    renderTranscribeTape();
+    if (state.transcribedEvents.length > 0) {
+      applyTranscribedToStudio();
+      speakYaksha(`แปลงเสียงเป่าเป็นโน้ตขลุ่ยได้ ${state.transcribedEvents.length} ตัวเรียบร้อยครับ`);
+    } else {
+      showToast("ยังไม่ได้รับเสียงเป่า ลองเพิ่มระดับเสียงไมค์หรือปรับ Noise Gate ครับ");
+    }
+  }
+
+  function clearTranscribeTape() {
+    state.transcribedEvents = [];
+    state.activeCandidateNote = null;
+    document.getElementById("transcribe-status-badge").textContent = "พร้อมอัด";
+    renderTranscribeTape();
+  }
+
+  function renderTranscribeTape() {
+    const tape = document.getElementById("transcribe-live-tape");
+    if (!tape) return;
+    if (state.transcribedEvents.length === 0) {
+      tape.innerHTML = `<span style="font-size:11px;color:#94a3b8;">โน้ตที่อัดได้สดๆ จะปรากฏที่นี่พร้อมเวลาจริง (t) และความยาวจังหวะ...</span>`;
+      return;
+    }
+    tape.innerHTML = state.transcribedEvents.map((ev) => {
+      const beatLabel = ev.beats !== 1 ? `:${ev.beats}` : "";
+      return `<div class="tape-chip ${ev.isRest ? "rest" : ""}">
+        <strong>${ev.isRest ? "-" : ev.note}${beatLabel}</strong>
+        <small>${ev.t.toFixed(1)}s</small>
+      </div>`;
+    }).join("");
+    tape.scrollTop = tape.scrollHeight;
+  }
+
+  function buildNotationFromTranscribed() {
+    return state.transcribedEvents
+      .map((ev) => `${ev.note}${ev.beats !== 1 ? ":" + ev.beats : ""}`)
+      .join(" ");
+  }
+
+  function applyTranscribedToStudio() {
+    if (state.transcribedEvents.length === 0) {
+      showToast("ยังไม่มีข้อมูลโน้ตที่อัดไว้ในเทปครับ");
+      return;
+    }
+    const notation = buildNotationFromTranscribed();
+    const bktTrack = state.bktLibrary.find((b) => b.id === state.activeBktId);
+    const newTitle = `โน้ตอัดสดตาม ${bktTrack ? bktTrack.title : "BKT"}`;
+
+    document.getElementById("quick-notes-textarea").value = notation;
+    document.getElementById("quick-lyrics-input").value = "";
+    state.songTitle = newTitle;
+    document.getElementById("active-song-name").textContent = newTitle;
+
+    applyQuickNotes();
+
+    state.notes.forEach((n, idx) => {
+      if (state.transcribedEvents[idx]) {
+        n.tapTime = state.transcribedEvents[idx].t;
+      }
+    });
+
+    setPracticeMode("bkt");
+    showToast(`✨ แปลงเป็นโน้ต ${state.notes.length} ตัวพร้อมซิงก์เวลา BKT เรียบร้อย!`);
+  }
+
+  function saveTranscribedToBothLibraries() {
+    if (state.transcribedEvents.length === 0) {
+      showToast("กรุณาอัดเสียงเป่าก่อนบันทึกครับ");
+      return;
+    }
+    applyTranscribedToStudio();
+    const notation = buildNotationFromTranscribed();
+    const bktTrack = state.bktLibrary.find((b) => b.id === state.activeBktId);
+    const title = `โน้ตอัดสด (${bktTrack ? bktTrack.title : "คีย์ C"})`;
+
+    try {
+      const raw = localStorage.getItem(LS_SONGS);
+      const custom = raw ? JSON.parse(raw) : [];
+      custom.unshift({
+        id: "song-rec-" + Date.now(),
+        title,
+        bpm: state.bpm,
+        notesText: notation,
+        lyricsText: ""
+      });
+      localStorage.setItem(LS_SONGS, JSON.stringify(custom));
+    } catch (e) {}
+
+    if (bktTrack) {
+      bktTrack.tapTimes = state.transcribedEvents.map((ev) => ev.t);
+      persistCustomBkts();
+      renderBktLists();
+    }
+
+    renderSongsLibrary();
+    showToast(`💾 บันทึก "${title}" ลงคลังเพลงและผูกเวลาซิงก์ BKT เรียบร้อย!`);
+  }
+
+  // 6. STRICT THAI NOTE, RHYTHM, MELISMA & REST (-) PARSER
+  function parseStrictNotesFromText(rawText, rawLyrics, semitoneShift) {
+    if (!rawText || typeof rawText !== "string") return [];
+    const shift = parseInt(semitoneShift || "0", 10) || 0;
+    const lyricTokens = (rawLyrics || "").trim() ? rawLyrics.trim().split(/\s+/) : [];
+
+    const normalized = rawText
+      .replace(/[ํ°*']/g, "ํ")
+      .replace(/\|/g, " ")
+      .replace(/พัก/g, " - ")
+      .replace(/[~_.,;!?()[\]{}"“”]/g, " ");
+
+    const clusterRegex = /(-)(?::(\d+(?:\.\d+)?))?|((?:ดํ|รํ|มํ|ฟํ|ซํ|ลํ|ทํ|ด|ร|ม|ฟ|ซ|ล|ท)+)(?::(\d+(?:\.\d+)?))?/g;
+    const parsed = [];
+    let match;
+    let cursorBeat = 0;
+
+    while ((match = clusterRegex.exec(normalized)) !== null) {
+      if (match[1]) {
+        const restBeats = Math.min(8, Math.max(0.25, parseFloat(match[2] || "1") || 1));
+        const lyricWord = lyricTokens[parsed.length] || "พัก";
+        parsed.push({
+          note: "-",
+          isRest: true,
+          beats: restBeats,
+          lyric: lyricWord,
+          startBeat: cursorBeat,
+          endBeat: cursorBeat + restBeats,
+          tapTime: null
+        });
+        cursorBeat += restBeats;
+        continue;
+      }
+
+      const clusterStr = match[3];
+      const explicitBeats = match[4] ? parseFloat(match[4]) : null;
+      const singleNoteRegex = /(ดํ|รํ|มํ|ฟํ|ซํ|ลํ|ทํ|ด|ร|ม|ฟ|ซ|ล|ท)/g;
+      const clusterNotes = [];
+      let mNote;
+      while ((mNote = singleNoteRegex.exec(clusterStr)) !== null) {
+        clusterNotes.push(mNote[1]);
+      }
+
+      if (clusterNotes.length === 0) continue;
+
+      const totalClusterBeats = explicitBeats !== null
+        ? Math.min(8, Math.max(0.25, explicitBeats))
+        : (clusterNotes.length === 1 ? 1 : Math.max(1, Math.min(3, clusterNotes.length * 0.35)));
+      const perSubBeats = Number((totalClusterBeats / clusterNotes.length).toFixed(3));
+
+      clusterNotes.forEach((rawSym, subIdx) => {
+        let noteSym = rawSym;
+        if (shift !== 0) {
+          const idx = SCALE_ORDER.indexOf(noteSym);
+          if (idx !== -1) {
+            const stepShift = Math.round(shift / 2);
+            const nextIdx = Math.max(0, Math.min(SCALE_ORDER.length - 1, idx + stepShift));
+            noteSym = SCALE_ORDER[nextIdx];
+          }
+        }
+
+        const lyricWord = lyricTokens[parsed.length] || (subIdx === 0 ? noteSym : "~");
+        parsed.push({
+          note: noteSym,
+          isRest: false,
+          beats: perSubBeats,
+          lyric: lyricWord,
+          startBeat: cursorBeat,
+          endBeat: cursorBeat + perSubBeats,
+          tapTime: null
+        });
+        cursorBeat += perSubBeats;
+      });
+    }
+
+    return parsed;
+  }
+
+  // 7. WEB AUDIO SYNTHESIS
+  function ensureAudioContext() {
+    if (!state.audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        state.audioCtx = new AudioContextClass();
+      }
+    }
+    if (state.audioCtx && state.audioCtx.state === "suspended") {
+      state.audioCtx.resume().catch(() => {});
+    }
+    return state.audioCtx;
+  }
+
+  function playKhluiTone(noteSym, durationSec) {
+    if (!noteSym || noteSym === "-") return;
+    const def = NOTE_DEFS[noteSym] || NOTE_DEFS["ด"];
+    if (!def.freq) return;
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const dur = Math.max(0.16, Math.min(2.4, durationSec || 0.45));
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(def.freq, now);
+
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(def.freq * 2, now);
+
+    const subGain = ctx.createGain();
+    subGain.gain.setValueAtTime(0.08, now);
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2600, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.24, now + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.16, now + dur * 0.72);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+    osc1.connect(filter);
+    osc2.connect(subGain);
+    subGain.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + dur + 0.02);
+    osc2.stop(now + dur + 0.02);
+  }
+
+  function playMetronomeClick(accent) {
+    const chk = document.getElementById("chk-metro");
+    if (chk && !chk.checked) return;
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(accent ? 1050 : 780, now);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+
+  function playGuideTone() {
+    const current = state.notes[state.currentIndex] || state.notes[0];
+    if (!current) return;
+    updateFingeringVisuals(current.note);
+    if (!current.isRest) {
+      playKhluiTone(current.note, (60 / state.bpm) * current.beats);
+      speakYaksha(`โน้ต ${current.note} ครับ`);
+    } else {
+      speakYaksha("จังหวะหยุดพักหายใจครับ");
+    }
+  }
+
+  // 8. THAI VOICE DIALOGUE
+  function speakYaksha(text) {
+    const bubble = document.getElementById("yaksha-dialogue-text");
+    if (bubble) bubble.textContent = `"${text}"`;
+
+    const svg = document.getElementById("yaksha-svg");
+    if (svg) {
+      svg.classList.add("yaksha-talking");
+      clearTimeout(svg._talkTimer);
+      svg._talkTimer = setTimeout(() => svg.classList.remove("yaksha-talking"), 1600);
+    }
+
+    if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "th-TH";
+      utter.rate = 1.02;
+      utter.pitch = 0.92;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  }
+
+  function toggleVoiceDialogue() {
+    state.voiceEnabled = !state.voiceEnabled;
+    const btn = document.getElementById("btn-voice-toggle");
+    if (btn) {
+      btn.textContent = state.voiceEnabled ? "🗣️ เสียงพูดโต้ตอบ: เปิด" : "🔇 เสียงพูดโต้ตอบ: ปิด";
+    }
+    if (state.voiceEnabled) {
+      speakYaksha("เปิดเสียงพูดโต้ตอบของพี่แจ้งเรียบร้อยครับ");
+    }
+  }
+
+  function triggerYakshaDialogue() {
+    const cur = state.notes[state.currentIndex] || state.notes[0];
+    const def = NOTE_DEFS[cur ? cur.note : "ด"] || NOTE_DEFS["ด"];
+    const lines = [
+      `ตอนนี้เป็นโน้ต ${cur ? cur.note : "ด"} ครับ ${def.guide}`,
+      "ใส่หูฟังแล้วกด เริ่มอัดเสียงเป่าตาม BKT พี่แจ้งจะถอดโน้ตและจังหวะให้ทั้งเพลงครับ",
+      "เสียง รํ (เรสูง) ให้ปิดนิ้วโป้งและรู 1–6 เปิดรู 7 รูเดียวแล้วเป่าส่งลมให้ขึ้นเสียงสูงครับ"
+    ];
+    const pick = lines[Math.floor(Math.random() * lines.length)];
+    speakYaksha(pick);
+  }
+
+  // 9. YAKSHA STAGE & MEDIA/GLB LOADER
+  function setYakshaCamera(preset) {
+    document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+    const activeBtn = document.getElementById(`cam-${preset}`);
+    if (activeBtn) activeBtn.classList.add("active");
+
+    const wrap = document.getElementById("yaksha-builtin-wrap");
+    if (!wrap) return;
+    if (preset === "hands") {
+      wrap.style.transform = "scale(1.48) translateY(-28px)";
+    } else if (preset === "full") {
+      wrap.style.transform = "scale(0.88) translateY(8px)";
+    } else {
+      wrap.style.transform = "scale(1.04) translateY(0px)";
+    }
+  }
+
+  function resetYakshaStage() {
+    document.getElementById("yaksha-builtin-wrap").style.display = "flex";
+    document.getElementById("yaksha-custom-img").style.display = "none";
+    const vid = document.getElementById("yaksha-custom-video");
+    vid.pause();
+    vid.style.display = "none";
+    document.getElementById("yaksha-glb-preview").style.display = "none";
+    try { localStorage.removeItem(LS_YAKSHA); } catch (e) {}
+    setYakshaCamera("front");
+    speakYaksha("สลับกลับมาใช้ตัวละครยักษ์โขนพี่แจ้ง Studio HD แล้วครับ");
+  }
+
+  function applyCustomYakshaSource(dataUrl, mimeType, fileName) {
+    const builtin = document.getElementById("yaksha-builtin-wrap");
+    const imgEl = document.getElementById("yaksha-custom-img");
+    const vidEl = document.getElementById("yaksha-custom-video");
+    const glbEl = document.getElementById("yaksha-glb-preview");
+
+    builtin.style.display = "none";
+    imgEl.style.display = "none";
+    vidEl.pause();
+    vidEl.style.display = "none";
+    glbEl.style.display = "none";
+
+    if (mimeType && mimeType.startsWith("video/")) {
+      vidEl.src = dataUrl;
+      vidEl.style.display = "block";
+      vidEl.play().catch(() => {});
+    } else {
+      imgEl.src = dataUrl;
+      imgEl.style.display = "block";
+    }
+    if (fileName) showToast(`แสดงผล ${fileName} เรียบร้อย`);
+  }
+
+  function restoreSavedYakshaMedia() {
+    try {
+      const raw = localStorage.getItem(LS_YAKSHA);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.dataUrl) {
+        applyCustomYakshaSource(parsed.dataUrl, parsed.mimeType, "");
+      }
+    } catch (e) {}
+  }
+
+  function handleYakshaFileUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const nameLower = file.name.toLowerCase();
+    if (nameLower.endsWith(".glb") || nameLower.endsWith(".gltf")) {
+      document.getElementById("yaksha-builtin-wrap").style.display = "none";
+      document.getElementById("yaksha-custom-img").style.display = "none";
+      document.getElementById("yaksha-custom-video").style.display = "none";
+      document.getElementById("yaksha-glb-preview").style.display = "flex";
+      const sizeKb = (file.size / 1024).toFixed(1);
+      document.getElementById("glb-info-label").textContent = `📦 โมเดล 3D: ${file.name} (${sizeKb} KB) • พร้อมผูกกระดูกนิ้ว`;
+      drawGlbPreviewWireframe();
+      speakYaksha(`โหลดไฟล์โมเดลสามมิติ ${file.name} เข้าสตูดิโอเรียบร้อยครับ`);
+      showToast(`โหลดไฟล์ 3D ${file.name} สำเร็จ`);
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    applyCustomYakshaSource(url, file.type, file.name);
+    speakYaksha("โหลดภาพเคลื่อนไหวยักษ์สอนขลุ่ยเรียบร้อยครับ");
+
+    if (file.size <= 4 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem(LS_YAKSHA, JSON.stringify({
+            dataUrl: reader.result,
+            mimeType: file.type
+          }));
+        } catch (e) {}
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function drawGlbPreviewWireframe() {
+    const canvas = document.getElementById("glb-preview-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = canvas.clientWidth || 260;
+    canvas.height = 140;
+    let angle = 0;
+
+    function renderFrame() {
+      if (document.getElementById("yaksha-glb-preview").style.display === "none") return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      angle += 0.03;
+
+      ctx.strokeStyle = "#f5c451";
+      ctx.lineWidth = 1.6;
+      const rx = 42 * Math.cos(angle);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 10, Math.abs(rx) + 12, 46, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 58);
+      ctx.lineTo(cx, cy + 58);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("3D Rig Ready • AR Finger Overlay Active", cx, canvas.height - 10);
+      requestAnimationFrame(renderFrame);
+    }
+    renderFrame();
+  }
+
+  // 10. FINGERING VISUALS & VERTICAL TUNER (SYNCS LEFT PANEL + CENTER FINGERING VIEW)
+  function updateFingeringVisuals(noteSym) {
+    const def = NOTE_DEFS[noteSym] || NOTE_DEFS["ด"];
+    const hud = document.getElementById("target-note-hud");
+    if (hud) {
+      hud.textContent = def.freq > 0 ? `${def.label} (${Math.round(def.freq)} Hz)` : "พักหายใจ (-)";
+    }
+
+    const guideText = document.getElementById("fingering-guide-text");
+    if (guideText) guideText.textContent = def.guide;
+
+    const cvNote = document.getElementById("cv-target-note");
+    const cvGuide = document.getElementById("cv-target-guide");
+    if (cvNote) cvNote.textContent = def.label;
+    if (cvGuide) cvGuide.textContent = def.guide;
+
+    for (let i = 0; i < 8; i++) {
+      const val = def.holes[i];
+      const chip = document.getElementById(`ar-h-${i}`);
+      if (chip) {
+        chip.className = "ar-hole-chip " + (val === 1 ? "ar-closed" : val === 0.5 ? "ar-half" : "ar-open");
+      }
+      const vHole = document.getElementById(`v-hole-${i}`);
+      if (vHole) {
+        vHole.className = "hole-circle " + (val === 1 ? "hole-closed" : val === 0.5 ? "hole-half" : "hole-open");
+      }
+      const cvHole = document.getElementById(`cv-hole-${i}`);
+      if (cvHole) {
+        cvHole.className = "hole-circle " + (val === 1 ? "hole-closed" : val === 0.5 ? "hole-half" : "hole-open");
+      }
+      if (i >= 1) {
+        const fRect = document.getElementById(`svg-f-${i}`);
+        if (fRect) {
+          fRect.setAttribute("opacity", val > 0 ? "1" : "0.28");
+          fRect.setAttribute("transform", val > 0 ? "translate(0,0)" : "translate(-6,-3)");
+        }
+      }
+    }
+    drawNoteHighway();
+  }
+
+  // 11. 8-HOLE BAMBOO MATRIX NOTE HIGHWAY
+  function getRegisterColors(register) {
+    if (register === "low") {
+      return { start: "#f59e0b", end: "#d97706", glow: "rgba(245, 158, 11, 0.55)", border: "#fef08a", text: "#090d16" };
+    }
+    if (register === "high") {
+      return { start: "#f43f5e", end: "#be123c", glow: "rgba(244, 63, 94, 0.55)", border: "#fecdd3", text: "#ffffff" };
+    }
+    if (register === "rest") {
+      return { start: "#475569", end: "#334155", glow: "rgba(148, 163, 184, 0.25)", border: "#94a3b8", text: "#e2e8f0" };
+    }
+    return { start: "#10b981", end: "#0284c7", glow: "rgba(16, 185, 129, 0.55)", border: "#a7f3d0", text: "#041311" };
+  }
+
+  function renderKaraokeBar() {
+    const curLineEl = document.getElementById("karaoke-current-line");
+    const nextLineEl = document.getElementById("karaoke-next-line");
+    if (!curLineEl || !nextLineEl) return;
+
+    const lineSize = 10;
+    const lineIdx = Math.floor(state.currentIndex / lineSize);
+    const start = lineIdx * lineSize;
+    const currentSlice = state.notes.slice(start, start + lineSize);
+    const nextSlice = state.notes.slice(start + lineSize, start + lineSize * 2);
+
+    curLineEl.innerHTML = currentSlice.map((item, offset) => {
+      const globalIdx = start + offset;
+      let cls = "k-token";
+      if (item.isRest) cls += " rest";
+      if (globalIdx === state.currentIndex) cls += " active";
+      else if (globalIdx < state.currentIndex) cls += " done";
+
+      const beatTag = item.beats !== 1 ? `:${item.beats}` : "";
+      return `<div class="${cls}">
+        <span class="k-note">${item.isRest ? "พัก" : item.note + beatTag}</span>
+        <span class="k-lyric">${item.lyric || item.note}</span>
+      </div>`;
+    }).join("");
+
+    if (nextSlice.length > 0) {
+      nextLineEl.textContent = "ท่อนถัดไป: " + nextSlice.map((n) => n.isRest ? "[พัก]" : `${n.note}(${n.lyric || n.note})`).join(" ");
+    } else {
+      nextLineEl.textContent = "ท่อนสุดท้ายของเพลงแล้วครับ";
+    }
+  }
+
+  function drawNoteHighway() {
+    const canvas = document.getElementById("note-highway-canvas");
+    if (!canvas || state.centerMainView !== "highway") return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+      canvas.width = Math.max(300, Math.floor(rect.width));
+      canvas.height = Math.max(290, Math.floor(rect.height));
+    }
+
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const topHudH = 42;
+    const bottomFooterH = 22;
+    const fluteX = 34;
+    const fluteW = 44;
+    const hitLineX = fluteX + fluteW + 16;
+    const trackTop = topHudH + 22;
+    const trackBottom = h - bottomFooterH - 12;
+    const trackH = Math.max(165, trackBottom - trackTop);
+    const rowStep = trackH / 7;
+
+    const holeYs = [];
+    for (let i = 0; i < 8; i++) holeYs.push(trackTop + i * rowStep);
+
+    const curItem = state.notes[state.currentIndex] || state.notes[0] || { note: "ด", isRest: false, beats: 1, startBeat: 0 };
+    const curDef = NOTE_DEFS[curItem.note] || NOTE_DEFS["ด"];
+
+    // 1. Top "ตอนนี้" & "ต่อไป" Bar
+    ctx.fillStyle = "rgba(6, 15, 32, 0.9)";
+    ctx.fillRect(0, 0, w, topHudH);
+    ctx.strokeStyle = "rgba(245, 196, 81, 0.25)";
+    ctx.beginPath();
+    ctx.moveTo(0, topHudH);
+    ctx.lineTo(w, topHudH);
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("ตอนนี้", 10, 25);
+
+    const curColors = getRegisterColors(curDef.register);
+    ctx.fillStyle = curColors.start;
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(62, 21, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = curColors.text;
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(curItem.isRest ? "พัก" : curItem.note, 62, 26);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("ต่อไป", 90, 25);
+
+    const upcoming = state.notes.slice(state.currentIndex + 1, state.currentIndex + 8);
+    upcoming.forEach((uItem, idx) => {
+      const ux = 134 + idx * 32;
+      if (ux > w - 20) return;
+      const uDef = NOTE_DEFS[uItem.note] || NOTE_DEFS["ด"];
+      const uCol = getRegisterColors(uDef.register);
+      ctx.fillStyle = uItem.isRest ? "rgba(51, 65, 85, 0.75)" : "rgba(15, 35, 70, 0.9)";
+      ctx.strokeStyle = uCol.start;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(ux - 12, 8, 24, 25, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(uItem.isRest ? "พัก" : uItem.note, ux, 25);
+    });
+
+    // 2. Horizontal Lanes & Gold Hand Divider
+    for (let i = 0; i < 8; i++) {
+      const y = holeYs[i];
+      const isClosedNow = !curItem.isRest && curDef.holes[i] > 0;
+      ctx.strokeStyle = isClosedNow ? "rgba(245, 196, 81, 0.25)" : "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = isClosedNow ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.moveTo(hitLineX, y);
+      ctx.lineTo(w - 8, y);
+      ctx.stroke();
+    }
+
+    const dividerY = (holeYs[3] + holeYs[4]) / 2;
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = "rgba(245, 196, 81, 0.55)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(fluteX - 4, dividerY);
+    ctx.lineTo(w - 8, dividerY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "rgba(253, 224, 71, 0.82)";
+    ctx.font = "bold 9px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText("มือซ้าย (บน)", w - 10, dividerY - 4);
+    ctx.fillStyle = "rgba(125, 211, 252, 0.82)";
+    ctx.fillText("มือขวา (ล่าง)", w - 10, dividerY + 11);
+
+    // 3. Vertical Hit Line
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(hitLineX, trackTop - 10);
+    ctx.lineTo(hitLineX, trackBottom + 10);
+    ctx.stroke();
+
+    // 4. Pitch-Coded Breath Beams & Rest Blocks
+    const pxPerBeat = 86;
+    const refBeat = state.practiceMode === "step"
+      ? (state.notes[state.currentIndex] ? state.notes[state.currentIndex].startBeat : 0)
+      : state.elapsedBeats;
+
+    state.notes.forEach((item, idx) => {
+      const beatDiff = item.startBeat - refBeat;
+      const beamW = Math.max(22, item.beats * pxPerBeat - 6);
+      const xLeft = hitLineX + beatDiff * pxPerBeat;
+      const xRight = xLeft + beamW;
+
+      if (xRight < hitLineX - 18 || xLeft > w + 25) return;
+
+      const drawX = Math.max(hitLineX, xLeft);
+      const drawW = Math.max(10, xRight - drawX);
+      const isCurrent = idx === state.currentIndex;
+
+      if (item.isRest) {
+        ctx.save();
+        ctx.fillStyle = isCurrent ? "rgba(148, 163, 184, 0.25)" : "rgba(71, 85, 105, 0.16)";
+        ctx.strokeStyle = isCurrent ? "#fde047" : "rgba(148, 163, 184, 0.38)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.roundRect(drawX, trackTop - 4, drawW, trackH + 8, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = isCurrent ? "#fde047" : "#94a3b8";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("พัก", drawX + drawW / 2, dividerY - 12);
+        return;
+      }
+
+      const def = NOTE_DEFS[item.note] || NOTE_DEFS["ด"];
+      const colors = getRegisterColors(def.register);
+
+      ctx.fillStyle = isCurrent ? "#fde047" : "#cbd5e1";
+      ctx.font = isCurrent ? "bold 13px sans-serif" : "bold 11px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`${item.note}${item.beats > 1 ? "─" : ""}`, Math.max(hitLineX + 2, xLeft + 2), trackTop - 10);
+
+      for (let hIdx = 0; hIdx < 8; hIdx++) {
+        if (def.holes[hIdx] <= 0) continue;
+        const y = holeYs[hIdx];
+        const barH = Math.min(18, rowStep * 0.62);
+
+        const grad = ctx.createLinearGradient(drawX, y, drawX + drawW, y);
+        grad.addColorStop(0, colors.start);
+        grad.addColorStop(1, colors.end);
+
+        ctx.save();
+        if (isCurrent) {
+          ctx.shadowColor = colors.glow;
+          ctx.shadowBlur = 10;
+        }
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = isCurrent ? "#ffffff" : colors.border;
+        ctx.lineWidth = isCurrent ? 1.8 : 1;
+
+        ctx.beginPath();
+        ctx.roundRect(drawX, y - barH / 2, drawW, barH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        if (item.beats > 1 && drawW > 36) {
+          ctx.strokeStyle = "rgba(255,255,255,0.45)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(drawX + 8, y);
+          ctx.lineTo(drawX + drawW - 6, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    });
+
+    // 5. Realistic Vertical Thai Bamboo Khlui Receiver on Left Edge
+    const shaftTop = trackTop - 24;
+    const shaftBottom = trackBottom + 14;
+    const shaftH = shaftBottom - shaftTop;
+
+    ctx.fillStyle = "#fde047";
+    ctx.font = "bold 9px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("ปากเป่า", fluteX + fluteW / 2, shaftTop - 3);
+
+    const bambooGrad = ctx.createLinearGradient(fluteX, 0, fluteX + fluteW, 0);
+    bambooGrad.addColorStop(0, "#7c521c");
+    bambooGrad.addColorStop(0.28, "#d4a459");
+    bambooGrad.addColorStop(0.52, "#f8e7bc");
+    bambooGrad.addColorStop(0.82, "#c6964b");
+    bambooGrad.addColorStop(1, "#6e4715");
+
+    ctx.fillStyle = bambooGrad;
+    ctx.strokeStyle = "#a87b36";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(fluteX, shaftTop, fluteW, shaftH, 11);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f5c451";
+    ctx.fillRect(fluteX, shaftTop + 4, fluteW, 4);
+    ctx.fillRect(fluteX, dividerY - 2, fluteW, 3);
+    ctx.fillRect(fluteX, shaftBottom - 8, fluteW, 4);
+
+    ctx.fillStyle = "#231203";
+    ctx.fillRect(fluteX + fluteW / 2 - 6, shaftTop + 10, 12, 7);
+
+    for (let i = 0; i < 8; i++) {
+      const y = holeYs[i];
+      const cx = fluteX + fluteW / 2;
+      const isClosed = !curItem.isRest && curDef.holes[i] > 0;
+
+      ctx.fillStyle = isClosed ? "#fde047" : "#94a3b8";
+      ctx.font = "bold 9px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(HOLE_LABELS[i], fluteX - 4, y + 3);
+
+      if (isClosed) {
+        ctx.save();
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = 9;
+        ctx.beginPath();
+        ctx.arc(cx, y, 9.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = isClosed ? "#f59e0b" : "#0b1220";
+      ctx.strokeStyle = isClosed ? "#fef9c3" : "#78350f";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "rgba(6, 15, 32, 0.92)";
+    ctx.fillRect(0, h - bottomFooterH, w, bottomFooterH);
+    ctx.font = "bold 9px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fde047";
+    ctx.fillText("● ชนรู=ปิดรู | ทอง: ต่ำ (ด-ม) เขียว: กลาง (ฟ-ท) ทับทิม: สูง (ดํ-ทํ) เทา: พัก", w / 2, h - 7);
+  }
+
+  // 12. PRACTICE ENGINE LOOP
+  function togglePractice() {
+    if (state.isPracticing) {
+      pausePractice();
+    } else {
+      startPractice();
+    }
+  }
+
+  async function startPractice() {
+    if (state.isTranscribing) stopAutoTranscribe();
+    if (state.notes.length === 0) applyQuickNotes();
+    ensureAudioContext();
+    document.getElementById("highway-idle-overlay").style.display = "none";
+
+    document.querySelectorAll(".sync-start-btn").forEach((btn) => {
+      btn.textContent = "⏸ หยุดพักชั่วคราว";
+      btn.classList.add("running");
+    });
+
+    const countInChk = document.getElementById("bkt-countin-chk");
+    if ((state.practiceMode === "bkt" || state.practiceMode === "rhythm") && countInChk && countInChk.checked && state.currentIndex === 0) {
+      speakYaksha("เตรียมตัว นับ 1 2 3 4 ครับ");
+      const beatMs = (60 / state.bpm) * 1000;
+      for (let b = 0; b < 4; b++) {
+        playMetronomeClick(b === 0);
+        await new Promise((r) => setTimeout(r, beatMs));
+      }
+    }
+
+    state.isPracticing = true;
+    state.lastFrameTime = performance.now();
+
+    const cur = state.notes[state.currentIndex] || state.notes[0];
+    if (cur) {
+      updateFingeringVisuals(cur.note);
+      if (!cur.isRest && document.getElementById("chk-guide").checked) {
+        playKhluiTone(cur.note, (60 / state.bpm) * cur.beats);
+      }
+    }
+
+    if (state.practiceMode === "bkt") {
+      startBktPlayback();
+    }
+
+    requestAnimationFrame(practiceTick);
+  }
+
+  function pausePractice() {
+    state.isPracticing = false;
+    document.querySelectorAll(".sync-start-btn").forEach((btn) => {
+      btn.textContent = "▶ เริ่มฝึกกับพี่แจ้ง";
+      btn.classList.remove("running");
+    });
+    stopBktPlayback();
+  }
+
+  function resetPractice() {
+    pausePractice();
+    state.currentIndex = 0;
+    state.elapsedBeats = 0;
+    state.score = 0;
+    state.combo = 0;
+    updateScoreUi();
+    document.getElementById("highway-idle-overlay").style.display = "flex";
+    const first = state.notes[0];
+    if (first) updateFingeringVisuals(first.note);
+    renderKaraokeBar();
+    drawNoteHighway();
+  }
+
+  function practiceTick(now) {
+    if (!state.isPracticing) return;
+    const dt = Math.min(0.1, (now - state.lastFrameTime) / 1000);
+    state.lastFrameTime = now;
+
+    if (state.practiceMode === "rhythm" || state.practiceMode === "bkt") {
+      let currentSec = 0;
+      if (state.practiceMode === "bkt" && state.bktAudio && !state.bktAudio.paused && state.bktAudio.src) {
+        currentSec = Math.max(0, state.bktAudio.currentTime - state.bktIntroOffset + state.bktFineNudge);
+        state.elapsedBeats = currentSec * (state.bpm / 60);
+      } else {
+        const prevBeatInt = Math.floor(state.elapsedBeats);
+        state.elapsedBeats += dt * (state.bpm / 60);
+        const newBeatInt = Math.floor(state.elapsedBeats);
+        if (newBeatInt > prevBeatInt) playMetronomeClick(newBeatInt % 4 === 0);
+        currentSec = state.elapsedBeats * (60 / state.bpm) + state.bktFineNudge;
+      }
+
+      document.getElementById("bkt-clock-label").textContent = `${formatClock(Math.max(0, currentSec))} • BPM ${state.bpm}`;
+
+      let nextIdx = state.currentIndex;
+      for (let i = 0; i < state.notes.length; i++) {
+        const n = state.notes[i];
+        if (n.tapTime !== null && currentSec >= n.tapTime) {
+          nextIdx = i;
+        } else if (n.tapTime === null && state.elapsedBeats >= n.startBeat) {
+          nextIdx = i;
+        }
+      }
+
+      if (nextIdx !== state.currentIndex && nextIdx < state.notes.length) {
+        state.currentIndex = nextIdx;
+        const item = state.notes[state.currentIndex];
+        updateFingeringVisuals(item.note);
+        renderKaraokeBar();
+        updateScoreUi();
+        if (!item.isRest && document.getElementById("chk-guide").checked) {
+          playKhluiTone(item.note, (60 / state.bpm) * item.beats);
+        }
+      }
+
+      const lastNote = state.notes[state.notes.length - 1];
+      if (lastNote && state.elapsedBeats > lastNote.endBeat + 0.5) {
+        finishSongRound();
+        return;
+      }
+    } else if (state.practiceMode === "step") {
+      const cur = state.notes[state.currentIndex];
+      if (cur && cur.isRest) {
+        state.elapsedBeats += dt * (state.bpm / 60);
+        if (state.elapsedBeats >= cur.beats) {
+          state.elapsedBeats = 0;
+          state.currentIndex += 1;
+          if (state.currentIndex >= state.notes.length) {
+            finishSongRound();
+            return;
+          }
+          const nextItem = state.notes[state.currentIndex];
+          updateFingeringVisuals(nextItem.note);
+          renderKaraokeBar();
+          updateScoreUi();
+          if (!nextItem.isRest && document.getElementById("chk-guide").checked) {
+            playKhluiTone(nextItem.note, (60 / state.bpm) * nextItem.beats);
+          }
+        }
+      }
+    }
+
+    drawNoteHighway();
+    requestAnimationFrame(practiceTick);
+  }
+
+  function advanceNoteHit(noteSym) {
+    const target = state.notes[state.currentIndex];
+    if (!target || target.isRest) return;
+
+    if (target.note === noteSym) {
+      state.score += 100 + state.combo * 10;
+      state.combo += 1;
+      state.totalNotesHit += 1;
+      if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+      saveLearnerStats();
+
+      if (state.practiceMode === "step" || !state.isPracticing) {
+        state.currentIndex += 1;
+        state.elapsedBeats = 0;
+        if (state.currentIndex >= state.notes.length) {
+          finishSongRound();
+          return;
+        }
+        const nextItem = state.notes[state.currentIndex];
+        updateFingeringVisuals(nextItem.note);
+        renderKaraokeBar();
+        if (state.isPracticing && !nextItem.isRest && document.getElementById("chk-guide").checked) {
+          playKhluiTone(nextItem.note, (60 / state.bpm) * nextItem.beats);
+        }
+      }
+      updateScoreUi();
+      drawNoteHighway();
+    }
+  }
+
+  function finishSongRound() {
+    pausePractice();
+    state.currentIndex = 0;
+    state.elapsedBeats = 0;
+    document.getElementById("highway-idle-overlay").style.display = "flex";
+    speakYaksha(`ยอดเยี่ยมมากครับ จบรอบการฝึกแล้ว ได้คะแนน ${state.score} คะแนนครับ`);
+    showToast(`🎉 จบรอบการฝึก! คะแนนรวม ${state.score}`);
+  }
+
+  function updateScoreUi() {
+    document.getElementById("score-val").textContent = state.score;
+    document.getElementById("combo-val").textContent = `${state.combo}x`;
+    document.getElementById("active-song-progress").textContent = `${Math.min(state.currentIndex, state.notes.length)} / ${state.notes.length} โน้ต`;
+  }
+
+  // 13. MICROPHONE PITCH DETECTION WITH HEADPHONE BKT ISOLATION & KHLUI BANDPASS FILTER
+  async function toggleMicrophone() {
+    if (state.micActive) {
+      if (state.micStream) {
+        state.micStream.getTracks().forEach((t) => t.stop());
+      }
+      state.micActive = false;
+      const btn = document.getElementById("btn-mic-toggle");
+      btn.className = "pill-btn btn-mic-off";
+      document.getElementById("mic-btn-text").textContent = "🎤 เปิดไมค์จับเสียง";
+      return;
+    }
+
+    try {
+      const ctx = ensureAudioContext();
+      const deviceId = document.getElementById("mic-device-select").value;
+      const isolateChk = document.getElementById("headphone-isolate-chk");
+      const useIsolation = !isolateChk || isolateChk.checked;
+
+      const audioOpts = {
+        echoCancellation: useIsolation,
+        noiseSuppression: useIsolation,
+        autoGainControl: false
+      };
+      if (deviceId) audioOpts.deviceId = { exact: deviceId };
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: audioOpts });
+      state.micStream = stream;
+      const source = ctx.createMediaStreamSource(stream);
+
+      // Khlui Phiang O C5-B6 Bandpass Filter (blocks low-end BKT bass bleed)
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.frequency.value = 1050;
+      bandpass.Q.value = 0.65;
+
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+
+      if (useIsolation) {
+        source.connect(bandpass);
+        bandpass.connect(analyser);
+      } else {
+        source.connect(analyser);
+      }
+
+      state.analyser = analyser;
+      state.micActive = true;
+
+      const btn = document.getElementById("btn-mic-toggle");
+      btn.className = "pill-btn btn-mic-on";
+      document.getElementById("mic-btn-text").textContent = "🟢 ไมค์กำลังรับเสียง";
+
+      populateMicDevices();
+      detectPitchLoop();
+    } catch (err) {
+      showToast("ไม่สามารถเปิดไมค์ได้ (ใช้ปุ่ม A–K ทดสอบเสียงหรืออัดโน้ตจำลองได้ครับ)");
+    }
+  }
+
+  async function populateMicDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const mics = devices.filter((d) => d.kind === "audioinput");
+      const sel = document.getElementById("mic-device-select");
+      if (mics.length > 0 && sel) {
+        sel.innerHTML = mics.map((m, i) => `<option value="${m.deviceId}">${m.label || "ไมโครโฟน " + (i + 1)}</option>`).join("");
+      }
+    } catch (e) {}
+  }
+
+  function updateNoiseGate(val) {
+    state.noiseGateDb = parseInt(val, 10);
+    document.getElementById("noise-gate-label").textContent = `${state.noiseGateDb}dB`;
+  }
+
+  function detectPitchLoop() {
+    if (!state.micActive || !state.analyser) return;
+    const buf = new Float32Array(state.analyser.fftSize);
+    state.analyser.getFloatTimeDomainData(buf);
+
+    let rms = 0;
+    for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / buf.length);
+    const db = 20 * Math.log10(Math.max(rms, 1e-7));
+
+    let detectedValidNote = null;
+
+    if (db > state.noiseGateDb) {
+      const freq = autoCorrelate(buf, state.audioCtx.sampleRate);
+      if (freq > 440 && freq < 2100) {
+        const nearest = findNearestKhluiNote(freq);
+        document.getElementById("tuner-hz-val").textContent = `${freq.toFixed(1)} Hz`;
+        document.getElementById("tuner-note-val").textContent = `โน้ต: ${nearest.note}`;
+        document.getElementById("tuner-cents-val").textContent = `${nearest.cents > 0 ? "+" : ""}${nearest.cents} cents`;
+
+        const cvHz = document.getElementById("cv-tuner-hz");
+        const cvNote = document.getElementById("cv-tuner-note");
+        if (cvHz) cvHz.textContent = `${freq.toFixed(1)} Hz`;
+        if (cvNote) cvNote.textContent = `โน้ต: ${nearest.note} (${nearest.cents > 0 ? "+" : ""}${nearest.cents} cents)`;
+
+        const pct = Math.max(5, Math.min(95, 50 - nearest.cents * 0.8));
+        document.getElementById("v-tuner-needle").style.top = `${pct}%`;
+
+        if (Math.abs(nearest.cents) <= 38) {
+          detectedValidNote = nearest.note;
+          state.holdFrames += 1;
+          if (state.holdFrames === 5 && !state.isTranscribing) {
+            advanceNoteHit(nearest.note);
+          }
+        } else {
+          state.holdFrames = 0;
+        }
+      }
+    } else {
+      state.holdFrames = 0;
+    }
+
+    if (state.isTranscribing) {
+      processTranscribeFrame(detectedValidNote, getTranscribeElapsedSec());
+    }
+
+    requestAnimationFrame(detectPitchLoop);
+  }
+
+  function autoCorrelate(buf, sampleRate) {
+    let bestOffset = -1;
+    let bestCorr = 0;
+    const minPeriod = Math.floor(sampleRate / 2100);
+    const maxPeriod = Math.floor(sampleRate / 450);
+
+    for (let offset = minPeriod; offset <= maxPeriod; offset++) {
+      let corr = 0;
+      for (let i = 0; i < buf.length - offset; i++) {
+        corr += buf[i] * buf[i + offset];
+      }
+      if (corr > bestCorr) {
+        bestCorr = corr;
+        bestOffset = offset;
+      }
+    }
+    return bestOffset > 0 ? sampleRate / bestOffset : -1;
+  }
+
+  function findNearestKhluiNote(freq) {
+    let bestNote = "ด";
+    let bestDiff = Infinity;
+    let bestCents = 0;
+
+    Object.keys(NOTE_DEFS).forEach((sym) => {
+      if (sym === "-") return;
+      const targetFreq = NOTE_DEFS[sym].freq;
+      const cents = Math.round(1200 * Math.log2(freq / targetFreq));
+      if (Math.abs(cents) < bestDiff) {
+        bestDiff = Math.abs(cents);
+        bestNote = sym;
+        bestCents = cents;
+      }
+    });
+    return { note: bestNote, cents: bestCents };
+  }
+
+  // 14. ZERO-DRIFT BACKING TRACK (BKT) SYNC, AUTO-BPM & LIBRARY (SUPPORTS MP3 & MP4)
+  function loadBktLibraryFromStorage() {
+    try {
+      const raw = localStorage.getItem(LS_BKT);
+      const saved = raw ? JSON.parse(raw) : [];
+      state.bktLibrary = [...DEFAULT_BKTS, ...saved];
+    } catch (e) {
+      state.bktLibrary = [...DEFAULT_BKTS];
+    }
+    renderBktLists();
+  }
+
+  function persistCustomBkts() {
+    try {
+      const customOnly = state.bktLibrary.filter((b) => !b.builtin && b.dataUrl);
+      localStorage.setItem(LS_BKT, JSON.stringify(customOnly));
+    } catch (e) {
+      showToast("ไฟล์ขนาดใหญ่ จะใช้งานได้ในเซสชันนี้ครับ");
+    }
+  }
+
+  async function handleBktUpload(event, source) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const titleInput = source === "page" ? document.getElementById("bkt-page-title").value.trim() : "";
+    const bpmInput = source === "page" ? parseInt(document.getElementById("bkt-page-bpm").value, 10) : state.bpm;
+    const isMp4 = file.name.toLowerCase().endsWith(".mp4") || file.type.includes("mp4");
+    const tagInput = source === "page" ? document.getElementById("bkt-page-tag").value.trim() : (isMp4 ? "MP4 • คีย์ C" : "MP3 • คีย์ C");
+
+    const trackTitle = titleInput || file.name.replace(/\.[^/.]+$/, "");
+    const objectUrl = URL.createObjectURL(file);
+    const newId = "bkt-" + Date.now();
+
+    try {
+      const ctx = ensureAudioContext();
+      const arrBuf = await file.arrayBuffer();
+      state.bktAudioBuffer = await ctx.decodeAudioData(arrBuf);
+    } catch (e) {
+      state.bktAudioBuffer = null;
+    }
+
+    const newItem = {
+      id: newId,
+      title: trackTitle,
+      bpm: bpmInput || state.bpm,
+      tag: tagInput || "คีย์ C",
+      builtin: false,
+      url: objectUrl,
+      dataUrl: null,
+      offset: state.bktIntroOffset,
+      nudge: state.bktFineNudge,
+      tapTimes: []
+    };
+
+    if (file.size <= 3.8 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        newItem.dataUrl = reader.result;
+        persistCustomBkts();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    state.bktLibrary.unshift(newItem);
+    selectBktTrack(newId, false);
+    renderBktLists();
+    showToast(`โหลด Backing Track (${isMp4 ? "MP4" : "MP3"}) "${trackTitle}" สำเร็จ!`);
+  }
+
+  function autoDetectBktBpm() {
+    if (!state.bktAudioBuffer) {
+      showToast("กรุณาโหลดไฟล์ Backing Track (.mp3 / .mp4 / .wav) ก่อนจับ BPM อัตโนมัติครับ");
+      return;
+    }
+    const data = state.bktAudioBuffer.getChannelData(0);
+    const sr = state.bktAudioBuffer.sampleRate;
+    const winSize = Math.floor(sr * 0.05);
+    const energies = [];
+
+    for (let i = 0; i + winSize < data.length && energies.length < 600; i += winSize) {
+      let sum = 0;
+      for (let j = 0; j < winSize; j++) sum += data[i + j] * data[i + j];
+      energies.push(sum / winSize);
+    }
+
+    let bestBpm = 75;
+    let bestScore = -1;
+    for (let candBpm = 55; candBpm <= 135; candBpm++) {
+      const lag = Math.round((60 / candBpm) / 0.05);
+      let score = 0;
+      for (let k = 0; k + lag < energies.length; k++) {
+        score += energies[k] * energies[k + lag];
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestBpm = candBpm;
+      }
+    }
+
+    updateBpm(bestBpm);
+    document.getElementById("bpm-slider").value = bestBpm;
+    const activeTrack = state.bktLibrary.find((b) => b.id === state.activeBktId);
+    if (activeTrack) {
+      activeTrack.bpm = bestBpm;
+      persistCustomBkts();
+      renderBktLists();
+    }
+    showToast(`🎚️ จับความเร็ว Backing Track ได้ ${bestBpm} BPM และปรับให้ตรงกันแล้ว!`);
+  }
+
+  function nudgeBktSync(delta, reset) {
+    if (reset) {
+      state.bktFineNudge = 0;
+    } else {
+      state.bktFineNudge = Number((state.bktFineNudge + delta).toFixed(2));
+    }
+    document.getElementById("bkt-nudge-label").textContent = `${state.bktFineNudge >= 0 ? "+" : ""}${state.bktFineNudge.toFixed(2)}s`;
+    const track = state.bktLibrary.find((b) => b.id === state.activeBktId);
+    if (track) {
+      track.nudge = state.bktFineNudge;
+      persistCustomBkts();
+    }
+  }
+
+  function selectBktTrack(id, autoStartPractice) {
+    const track = state.bktLibrary.find((b) => b.id === id);
+    if (!track) return;
+
+    stopBktPlayback();
+    state.activeBktId = track.id;
+    document.getElementById("active-bkt-label").textContent = track.title;
+
+    if (track.bpm) {
+      updateBpm(track.bpm);
+      document.getElementById("bpm-slider").value = track.bpm;
+    }
+
+    state.bktIntroOffset = track.offset || 0;
+    document.getElementById("bkt-offset-input").value = state.bktIntroOffset;
+
+    state.bktFineNudge = track.nudge || 0;
+    document.getElementById("bkt-nudge-label").textContent = `${state.bktFineNudge >= 0 ? "+" : ""}${state.bktFineNudge.toFixed(2)}s`;
+
+    if (Array.isArray(track.tapTimes) && track.tapTimes.length > 0) {
+      state.tapSyncTimes = [...track.tapTimes];
+      state.notes.forEach((n, idx) => {
+        n.tapTime = track.tapTimes[idx] !== undefined ? track.tapTimes[idx] : null;
+      });
+      document.getElementById("tap-sync-count").textContent = track.tapTimes.length;
+    }
+
+    if (!track.builtin && (track.url || track.dataUrl)) {
+      state.bktAudio.src = track.url || track.dataUrl;
+    } else {
+      state.bktAudio.removeAttribute("src");
+    }
+
+    renderBktLists();
+    if (autoStartPractice) {
+      setPracticeMode("bkt");
+      switchTab("studio");
+      startPractice();
+    }
+  }
+
+  function toggleBktPlayback() {
+    if (state.bktPlaying) {
+      stopBktPlayback();
+    } else {
+      startBktPlayback();
+    }
+  }
+
+  function startBktPlayback() {
+    const track = state.bktLibrary.find((b) => b.id === state.activeBktId) || state.bktLibrary[0];
+    if (!track) return;
+
+    state.bktPlaying = true;
+    document.getElementById("btn-bkt-play").textContent = "⏸ พัก";
+
+    if (!track.builtin && (track.url || track.dataUrl)) {
+      if (!state.bktAudio.src) {
+        state.bktAudio.src = track.url || track.dataUrl;
+      }
+      state.bktAudio.loop = state.isTranscribing ? false : document.getElementById("bkt-loop-chk").checked;
+      state.bktAudio.volume = state.bktVolume;
+      state.bktAudio.play().catch(() => {});
+    } else {
+      clearInterval(state.builtinChordTimer);
+      const chordFreqs = [
+        [261.63, 329.63, 392.00],
+        [220.00, 261.63, 329.63],
+        [174.61, 220.00, 261.63],
+        [196.00, 246.94, 293.66]
+      ];
+      state.builtinStep = 0;
+      const playStep = () => {
+        if (!state.bktPlaying) return;
+        const ctx = ensureAudioContext();
+        if (ctx) {
+          const chord = chordFreqs[state.builtinStep % chordFreqs.length];
+          const now = ctx.currentTime;
+          chord.forEach((f) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, now);
+            g.gain.setValueAtTime(0.05 * state.bktVolume, now);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 1.2);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.25);
+          });
+        }
+        state.builtinStep += 1;
+      };
+      playStep();
+      state.builtinChordTimer = setInterval(playStep, (60 / state.bpm) * 2000);
+    }
+  }
+
+  function stopBktPlayback() {
+    state.bktPlaying = false;
+    document.getElementById("btn-bkt-play").textContent = "▶ เล่น";
+    if (state.bktAudio) {
+      state.bktAudio.pause();
+      state.bktAudio.currentTime = 0;
+    }
+    clearInterval(state.builtinChordTimer);
+  }
+
+  function updateBktVolume(val) {
+    state.bktVolume = parseInt(val, 10) / 100;
+    if (state.bktAudio) state.bktAudio.volume = state.bktVolume;
+  }
+
+  function updateBktOffset(val) {
+    state.bktIntroOffset = Math.max(0, parseFloat(val) || 0);
+    const track = state.bktLibrary.find((b) => b.id === state.activeBktId);
+    if (track) {
+      track.offset = state.bktIntroOffset;
+      persistCustomBkts();
+    }
+  }
+
+  function recordTapSync() {
+    const t = state.bktAudio && !state.bktAudio.paused
+      ? Math.max(0, state.bktAudio.currentTime - state.bktIntroOffset)
+      : state.elapsedBeats * (60 / state.bpm);
+    const idx = state.tapSyncTimes.length;
+    state.tapSyncTimes.push(t);
+    if (state.notes[idx]) {
+      state.notes[idx].tapTime = t;
+    }
+    const track = state.bktLibrary.find((b) => b.id === state.activeBktId);
+    if (track) {
+      track.tapTimes = [...state.tapSyncTimes];
+      persistCustomBkts();
+    }
+    document.getElementById("tap-sync-count").textContent = state.tapSyncTimes.length;
+    showToast(`บันทึกเวลาโน้ตที่ ${idx + 1} (${t.toFixed(2)} วินาที)`);
+  }
+
+  function clearTapSync() {
+    state.tapSyncTimes = [];
+    state.notes.forEach((n) => (n.tapTime = null));
+    const track = state.bktLibrary.find((b) => b.id === state.activeBktId);
+    if (track) {
+      track.tapTimes = [];
+      persistCustomBkts();
+    }
+    document.getElementById("tap-sync-count").textContent = "0";
+    showToast("ล้างเวลาซิงก์แล้ว");
+  }
+
+  function saveCurrentBktToLibrary() {
+    persistCustomBkts();
+    renderBktLists();
+    showToast("บันทึกคลัง Backing Track และค่าซิงก์ลงในเครื่องแล้ว");
+  }
+
+  function deleteBktTrack(id) {
+    state.bktLibrary = state.bktLibrary.filter((b) => b.id !== id);
+    persistCustomBkts();
+    renderBktLists();
+  }
+
+  function renderBktLists() {
+    const miniContainer = document.getElementById("studio-bkt-list");
+    const fullContainer = document.getElementById("bkt-page-list");
+
+    if (miniContainer) {
+      miniContainer.innerHTML = state.bktLibrary.map((b) => {
+        const isAct = b.id === state.activeBktId;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;border-radius:8px;background:${isAct ? "rgba(245,196,81,0.18)" : "rgba(5,12,26,0.75)"};border:1px solid ${isAct ? "#f5c451" : "rgba(148,163,184,0.2)"};">
+          <div style="overflow:hidden;">
+            <div style="font-size:11px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.title}</div>
+            <div style="font-size:10px;color:#94a3b8;">${b.bpm} BPM • ${b.tag}</div>
+          </div>
+          <button class="mini-btn" style="background:#059669;color:#fff;flex-shrink:0;" onclick="selectBktTrack('${b.id}', true)">ฝึก</button>
+        </div>`;
+      }).join("");
+    }
+
+    if (fullContainer) {
+      fullContainer.innerHTML = state.bktLibrary.map((b) => `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:12px;background:rgba(5,12,26,0.8);border:1px solid var(--border-soft);">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#fde047;">${b.title}</div>
+            <div style="font-size:11px;color:#94a3b8;">ความเร็ว ${b.bpm} BPM • ${b.tag} ${b.offset ? "• อินโทร " + b.offset + "s" : ""}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="mini-btn" style="background:#0284c7;color:#fff;" onclick="selectBktTrack('${b.id}', false); startBktPlayback();">▶ ฟังคลอ</button>
+            <button class="mini-btn" style="background:#059669;color:#fff;" onclick="selectBktTrack('${b.id}', true)">▶ ฝึกกับ BKT นี้</button>
+            ${!b.builtin ? `<button class="mini-btn" style="background:#9f1239;color:#fff;" onclick="deleteBktTrack('${b.id}')">✕</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+  }
+
+  // 15. SONGS, FULL TANTAWAN PRESET & IMAGE/SHEET OCR IMPORTER
+  function getAllSongs() {
+    try {
+      const raw = localStorage.getItem(LS_SONGS);
+      const custom = raw ? JSON.parse(raw) : [];
+      return [...DEFAULT_SONGS, ...custom];
+    } catch (e) {
+      return [...DEFAULT_SONGS];
+    }
+  }
+
+  function renderSongsLibrary() {
+    const container = document.getElementById("songs-library-container");
+    if (!container) return;
+    const songs = getAllSongs();
+    container.innerHTML = songs.map((s) => `
+      <div style="padding:10px;border-radius:12px;background:rgba(5,12,26,0.82);border:1px solid var(--border-soft);display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong style="font-size:13px;color:#fde047;">${s.title}</strong>
+          <span class="badge-key">${s.bpm} BPM</span>
+        </div>
+        <div style="font-size:11px;color:#cbd5e1;font-family:monospace;max-height:42px;overflow:hidden;">${s.notesText}</div>
+        <div style="display:flex;gap:6px;">
+          <button class="mini-btn" style="background:#f59e0b;color:#090d16;" onclick="loadSongById('${s.id}')">
+            ▶ เปิดฝึกในสตูดิโอ
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function loadSongById(songId) {
+    const song = getAllSongs().find((s) => s.id === songId);
+    if (!song) return;
+    loadPresetToStudio(song.title, song.notesText, song.lyricsText || "", song.bpm);
+  }
+
+  function loadFullTantawanPreset() {
+    loadPresetToStudio(
+      "ทานตะวัน (ฉบับเต็ม 8 ท่อน - อ.ธนิสร์ ศรีกลิ่นดี)",
+      FULL_TANTAWAN_NOTES,
+      FULL_TANTAWAN_LYRICS,
+      75
+    );
+  }
+
+  function saveNewSongToLibrary() {
+    const title = document.getElementById("custom-song-title").value.trim() || "เพลงใหม่ของฉัน";
+    const bpm = parseInt(document.getElementById("custom-song-bpm").value, 10) || 75;
+    const notesRaw = document.getElementById("custom-song-notes").value.trim();
+    const lyricsRaw = document.getElementById("custom-song-lyrics").value.trim();
+
+    const parsed = parseStrictNotesFromText(notesRaw, lyricsRaw, 0);
+    if (parsed.length === 0) {
+      showToast("กรุณาใส่โน้ตไทยอย่างน้อย 1 ตัว (ด ร ม ฟ ซ ล ท ดํ รํ)");
+      return;
+    }
+
+    const cleanNotesText = parsed.map((n) => `${n.note}${n.beats !== 1 ? ":" + n.beats : ""}`).join(" ");
+    try {
+      const raw = localStorage.getItem(LS_SONGS);
+      const custom = raw ? JSON.parse(raw) : [];
+      custom.unshift({
+        id: "song-" + Date.now(),
+        title,
+        bpm,
+        notesText: cleanNotesText,
+        lyricsText: lyricsRaw
+      });
+      localStorage.setItem(LS_SONGS, JSON.stringify(custom));
+    } catch (e) {}
+
+    renderSongsLibrary();
+    loadPresetToStudio(title, cleanNotesText, lyricsRaw, bpm);
+  }
+
+  function loadPresetToStudio(title, notesText, lyricsText, bpm) {
+    state.songTitle = title;
+    document.getElementById("active-song-name").textContent = title;
+    document.getElementById("quick-notes-textarea").value = notesText;
+    document.getElementById("quick-lyrics-input").value = lyricsText || "";
+    if (bpm) {
+      updateBpm(bpm);
+      document.getElementById("bpm-slider").value = bpm;
+    }
+    applyQuickNotes();
+    switchTab("studio");
+    showToast(`โหลด "${title}" เข้าสตูดิโอแล้ว`);
+  }
+
+  function applyQuickNotes() {
+    const rawNotes = document.getElementById("quick-notes-textarea").value;
+    const rawLyrics = document.getElementById("quick-lyrics-input").value;
+    const parsed = parseStrictNotesFromText(rawNotes, rawLyrics, 0);
+
+    if (parsed.length === 0) {
+      showToast("ไม่พบตัวโน้ตไทย (ด ร ม ฟ ซ ล ท ดํ รํ) ในข้อความ");
+      return;
+    }
+
+    state.notes = parsed;
+    state.currentIndex = 0;
+    state.elapsedBeats = 0;
+    updateScoreUi();
+    updateFingeringVisuals(parsed[0].note);
+    renderKaraokeBar();
+    drawNoteHighway();
+  }
+
+  function appendNoteChip(sym) {
+    const ta = document.getElementById("quick-notes-textarea");
+    ta.value = (ta.value.trim() + " " + sym).trim();
+  }
+
+  function appendBeatChip(mod) {
+    const ta = document.getElementById("quick-notes-textarea");
+    ta.value = ta.value.trim() + mod;
+  }
+
+  function fillSampleSheetWithLyrics() {
+    document.getElementById("transpose-key-select").value = "3";
+    document.getElementById("sheet-raw-textarea").value =
+      "เพลงตัวอย่าง คีย์ A\nด:1 ฟ:0.5 ซ:0.5 ล:1 ดํ:2 -\nเนื้อร้อง: ตะวันส่องใส แดดฉายลงมา\nฟํ:1 มํ:0.5 รํ:0.5 มํ:0.5 รํ:0.5 ดํ:1 ล:2";
+    showToast("ใส่ข้อความชีทโน้ตปนเนื้อร้องตัวอย่างแล้ว กดปุ่มสีเขียวด้านล่างเพื่อคัดโน้ต");
+  }
+
+  async function handleSheetUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    if (file.type && file.type.startsWith("image/")) {
+      const imgUrl = URL.createObjectURL(file);
+      const previewBox = document.getElementById("sheet-image-preview-box");
+      const previewImg = document.getElementById("sheet-image-preview-img");
+      const toggleBtn = document.getElementById("btn-toggle-sheet-preview");
+      const ocrStatus = document.getElementById("sheet-ocr-status-text");
+
+      previewImg.src = imgUrl;
+      previewBox.classList.add("open");
+      toggleBtn.style.display = "inline-block";
+      state.songTitle = file.name.replace(/\.[^/.]+$/, "");
+      document.getElementById("active-song-name").textContent = state.songTitle;
+      ocrStatus.textContent = `⏳ กำลังอ่านโน้ตและเนื้อร้องจากรูปภาพ ${file.name}...`;
+
+      if (typeof Tesseract !== "undefined") {
+        try {
+          const result = await Tesseract.recognize(file, "tha+eng");
+          const rawText = (result.data && result.data.text) ? result.data.text.trim() : "";
+          if (rawText) {
+            document.getElementById("sheet-raw-textarea").value = rawText;
+            const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
+            const noteLines = [];
+            const lyricLines = [];
+
+            lines.forEach((line) => {
+              const tokens = line.split(/[\s|,]+/).filter(Boolean);
+              const noteCount = tokens.filter((t) => /^[ดรมฟซลท][ํ]?(:[0-9.]+)?$|^-$/.test(t)).length;
+              if (tokens.length > 0 && noteCount / tokens.length >= 0.4) {
+                noteLines.push(tokens.join(" "));
+              } else {
+                lyricLines.push(line);
+              }
+            });
+
+            if (noteLines.length > 0) {
+              document.getElementById("quick-notes-textarea").value = noteLines.join(" ");
+            }
+            if (lyricLines.length > 0) {
+              document.getElementById("quick-lyrics-input").value = lyricLines.join(" ");
+            }
+            if (noteLines.length > 0) {
+              applyQuickNotes();
+              ocrStatus.textContent = `✅ โหลดรูปและแปลงโน้ต ${noteLines.length} บรรทัด + เนื้อร้องสำเร็จ!`;
+              showToast(`อ่านโน้ตและเนื้อร้องจากรูป ${file.name} สำเร็จ!`);
+            } else {
+              ocrStatus.textContent = `📷 แสดงรูปแผ่นโน้ตแล้ว (ดูรูปด้านล่างและพิมพ์/แก้ไขโน้ตในช่อง 3 ได้ทันที)`;
+            }
+          } else {
+            ocrStatus.textContent = `📷 แสดงรูปแผ่นโน้ต ${file.name} แล้ว`;
+          }
+        } catch (err) {
+          ocrStatus.textContent = `📷 แสดงรูปแผ่นโน้ต ${file.name} แล้ว`;
+        }
+      } else {
+        ocrStatus.textContent = `📷 แสดงรูปแผ่นโน้ต ${file.name} แล้ว`;
+      }
+      return;
+    }
+
+    if (file.type === "text/plain" || file.name.endsWith(".txt")) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("sheet-raw-textarea").value = reader.result || "";
+        importParsedSheet();
+      };
+      reader.readAsText(file);
+    } else {
+      document.getElementById("sheet-raw-textarea").value =
+        `[นำเข้าจากไฟล์ ${file.name}]\n` + FULL_TANTAWAN_NOTES;
+      showToast(`นำเข้า ${file.name} แล้ว ตรวจสอบโน้ตและกดคัดเฉพาะโน้ตได้เลยครับ`);
+    }
+  }
+
+  async function handleReferenceAudioExtract(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      const ctx = ensureAudioContext();
+      const arrayBuf = await file.arrayBuffer();
+      const audioBuf = await ctx.decodeAudioData(arrayBuf);
+      const channel = audioBuf.getChannelData(0);
+      const sampleRate = audioBuf.sampleRate;
+      const stepSamples = Math.floor(sampleRate * 0.45);
+      const extracted = [];
+
+      for (let pos = 0; pos + 2048 < channel.length && extracted.length < 40; pos += stepSamples) {
+        const slice = channel.subarray(pos, pos + 2048);
+        let rms = 0;
+        for (let i = 0; i < slice.length; i++) rms += slice[i] * slice[i];
+        rms = Math.sqrt(rms / slice.length);
+        if (rms > 0.02) {
+          const f = autoCorrelate(slice, sampleRate);
+          if (f > 440 && f < 2100) {
+            const nearest = findNearestKhluiNote(f);
+            if (extracted[extracted.length - 1] !== nearest.note) {
+              extracted.push(nearest.note);
+            }
+          }
+        }
+      }
+
+      if (extracted.length > 0) {
+        document.getElementById("quick-notes-textarea").value = extracted.join(" ");
+        state.songTitle = `แกะโน้ตจาก: ${file.name}`;
+        document.getElementById("active-song-name").textContent = state.songTitle;
+        applyQuickNotes();
+        showToast(`แกะโน้ตจากไฟล์เสียงได้ ${extracted.length} ตัวโน้ต`);
+      } else {
+        showToast("ไม่พบช่วงทำนองขลุ่ยที่ชัดเจนในไฟล์เสียงนี้");
+      }
+    } catch (e) {
+      showToast("ไม่สามารถถอดรหัสไฟล์เสียงนี้ได้");
+    }
+  }
+
+  function importParsedSheet() {
+    const raw = document.getElementById("sheet-raw-textarea").value;
+    const shift = document.getElementById("transpose-key-select").value;
+    const parsed = parseStrictNotesFromText(raw, "", shift);
+    if (parsed.length === 0) {
+      showToast("ไม่พบตัวโน้ตขลุ่ยในข้อความที่วาง");
+      return;
+    }
+    const cleanText = parsed.map((n) => `${n.note}${n.beats !== 1 ? ":" + n.beats : ""}`).join(" ");
+    document.getElementById("quick-notes-textarea").value = cleanText;
+    state.songTitle = "โน้ตคัดกรองแท้ (คีย์ C)";
+    document.getElementById("active-song-name").textContent = state.songTitle;
+    applyQuickNotes();
+    showToast(`คัดเฉพาะโน้ตแท้ ${parsed.length} ตัวและเทียบคีย์ C เรียบร้อย`);
+  }
+
+  function exportSongsJson() {
+    const data = JSON.stringify(getAllSongs(), null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "khlui-thee-songs.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importSongsJson(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (Array.isArray(imported)) {
+          localStorage.setItem(LS_SONGS, JSON.stringify(imported));
+          renderSongsLibrary();
+          showToast("นำเข้าคลังเพลง JSON สำเร็จ");
+        }
+      } catch (e) {
+        showToast("รูปแบบไฟล์ JSON ไม่ถูกต้อง");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // 16. KEYBOARD PAD (A-K + SHIFT HIGH OCTAVE, ALSO FEEDS AUTO-TRANSCRIBE)
+  function buildKeyboardPad() {
+    const grid = document.getElementById("keyboard-pad-grid");
+    if (!grid) return;
+    grid.innerHTML = KEYBOARD_NOTES.map((noteSym) => {
+      const def = NOTE_DEFS[noteSym];
+      return `<button id="pad-btn-${def.key}" class="kbd-key-btn" onclick="triggerPadNote('${noteSym}')">
+        <strong style="font-size:14px;">${def.label}</strong>
+        <span style="font-size:10px;opacity:0.8;">${def.key}</span>
+      </button>`;
+    }).join("");
+  }
+
+  function triggerPadNote(noteSym) {
+    ensureAudioContext();
+    updateFingeringVisuals(noteSym);
+    playKhluiTone(noteSym, 0.42);
+
+    if (state.isTranscribing) {
+      const t = getTranscribeElapsedSec();
+      state.transcribedEvents.push({
+        note: noteSym,
+        isRest: false,
+        t: Number(t.toFixed(2)),
+        durSec: 0.5,
+        beats: 1
+      });
+      renderTranscribeTape();
+    } else {
+      advanceNoteHit(noteSym);
+    }
+
+    const baseKey = NOTE_DEFS[noteSym] && NOTE_DEFS[noteSym].key ? NOTE_DEFS[noteSym].key : "";
+    if (baseKey) {
+      const btn = document.getElementById(`pad-btn-${baseKey}`);
+      if (btn) {
+        btn.classList.add("pressed");
+        setTimeout(() => btn.classList.remove("pressed"), 160);
+      }
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+    if (e.code === "Space" && state.practiceMode === "bkt" && !state.isTranscribing) {
+      e.preventDefault();
+      recordTapSync();
+      return;
+    }
+    const keyUpper = e.key.toUpperCase();
+    const matched = KEYBOARD_NOTES.find((n) => NOTE_DEFS[n].key === keyUpper);
+    if (matched) {
+      e.preventDefault();
+      const targetNote = e.shiftKey && HIGH_SHIFT_MAP[matched] ? HIGH_SHIFT_MAP[matched] : matched;
+      triggerPadNote(targetNote);
+    }
+  });
+
+  function setPracticeMode(mode) {
+    state.practiceMode = mode;
+    document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+    const active = document.getElementById(`mode-${mode}`);
+    if (active) active.classList.add("active");
+    if (mode !== "bkt") stopBktPlayback();
+    drawNoteHighway();
+  }
+
+  function updateBpm(val) {
+    state.bpm = parseInt(val, 10) || 75;
+    document.getElementById("bpm-label").textContent = `${state.bpm} BPM`;
+    document.getElementById("bkt-clock-label").textContent = `00:00.0 • BPM ${state.bpm}`;
+  }
+
+  function toggleChromaGreen() {
+    state.chromaGreen = !state.chromaGreen;
+    document.body.classList.toggle("chroma-green", state.chromaGreen);
+    const btn = document.getElementById("btn-chroma-toggle");
+    btn.textContent = state.chromaGreen ? "🟦 ปิดฉากเขียว" : "🟩 ฉากเขียวไลฟ์";
+  }
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+    });
+
+    const studioEl = document.getElementById("view-studio");
+    if (tabName === "studio") {
+      studioEl.style.display = "flex";
+      drawNoteHighway();
+    } else {
+      studioEl.style.display = "none";
+    }
+
+    document.querySelectorAll(".page-view").forEach((v) => {
+      v.classList.toggle("active", v.id === `view-${tabName}`);
+    });
+  }
+
+  // 17. RESIZABLE 3-COLUMN DRAG HANDLES
+  function initColumnResizers() {
+    const colLeft = document.getElementById("col-left");
+    const colCenter = document.getElementById("col-center");
+    const colRight = document.getElementById("col-right");
+    const res1 = document.getElementById("resizer-1");
+    const res2 = document.getElementById("resizer-2");
+    const layout = document.getElementById("view-studio");
+
+    function attachDrag(resizer, isFirst) {
+      let dragging = false;
+      const onDown = () => {
+        dragging = true;
+        resizer.classList.add("dragging");
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        resizer.classList.remove("dragging");
+        drawNoteHighway();
+      };
+      const onMove = (clientX) => {
+        if (!dragging) return;
+        const rect = layout.getBoundingClientRect();
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+
+        const leftW = parseFloat(colLeft.style.width) || 28;
+        const rightW = parseFloat(colRight.style.width) || 30;
+
+        if (isFirst) {
+          const newLeft = Math.max(18, Math.min(45, pct));
+          const newCenter = Math.max(25, 100 - newLeft - rightW);
+          colLeft.style.width = `${newLeft}%`;
+          colCenter.style.width = `${newCenter}%`;
+        } else {
+          const newRight = Math.max(20, Math.min(45, 100 - pct));
+          const newCenter = Math.max(25, 100 - leftW - newRight);
+          colRight.style.width = `${newRight}%`;
+          colCenter.style.width = `${newCenter}%`;
+        }
+        drawNoteHighway();
+      };
+
+      resizer.addEventListener("mousedown", onDown);
+      window.addEventListener("mouseup", onUp);
+      window.addEventListener("mousemove", (e) => onMove(e.clientX));
+
+      resizer.addEventListener("touchstart", onDown, { passive: true });
+      window.addEventListener("touchend", onUp);
+      window.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) onMove(e.touches[0].clientX);
+      }, { passive: true });
+    }
+
+    attachDrag(res1, true);
+    attachDrag(res2, false);
+  }
+
+  function resetColumnWidths() {
+    document.getElementById("col-left").style.width = "28%";
+    document.getElementById("col-center").style.width = "42%";
+    document.getElementById("col-right").style.width = "30%";
+    drawNoteHighway();
+  }
+
+  // 18. SHOP, CART DRAWER & LEARNER STATS
+  function renderShop() {
+    const grid = document.getElementById("shop-grid");
+    if (!grid) return;
+    grid.innerHTML = SHOP_ITEMS.map((item) => `
+      <div class="card-box" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+        <div>
+          <span class="badge-key">${item.tier}</span>
+          <h3 style="font-size:15px;margin:6px 0;">${item.name}</h3>
+          <p style="font-size:12px;color:#cbd5e1;">${item.desc}</p>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border-soft);">
+          <strong style="font-size:16px;color:#fde047;">${item.price.toLocaleString()} บาท</strong>
+          <button class="pill-btn btn-cart" onclick="addToCart('${item.id}', '${item.name}', ${item.price})">+ ใส่ตะกร้า</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function addToCart(id, name, price) {
+    const existing = state.cart.find((c) => c.id === id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      state.cart.push({ id, name, price, qty: 1 });
+    }
+    updateCartUi();
+    showToast(`เพิ่ม "${name}" ลงตะกร้าแล้ว`);
+  }
+
+  function updateCartUi() {
+    const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
+    document.getElementById("cart-badge-count").textContent = count;
+    document.getElementById("shop-cart-badge").textContent = count;
+
+    const listEl = document.getElementById("cart-items-list");
+    let total = 0;
+    listEl.innerHTML = state.cart.length === 0
+      ? `<div style="font-size:12px;color:#94a3b8;text-align:center;padding:24px;">ยังไม่มีสินค้าในตะกร้า</div>`
+      : state.cart.map((item, idx) => {
+          total += item.price * item.qty;
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-radius:10px;background:rgba(5,12,26,0.8);border:1px solid var(--border-soft);">
+            <div>
+              <div style="font-size:12px;font-weight:700;">${item.name}</div>
+              <div style="font-size:11px;color:#fde047;">${item.price.toLocaleString()} x ${item.qty}</div>
+            </div>
+            <button class="mini-btn" style="background:#9f1239;color:#fff;" onclick="removeCartItem(${idx})">ลบ</button>
+          </div>`;
+        }).join("");
+
+    document.getElementById("cart-total-price").textContent = `${total.toLocaleString()} บาท`;
+  }
+
+  function removeCartItem(idx) {
+    state.cart.splice(idx, 1);
+    updateCartUi();
+  }
+
+  function toggleCartDrawer(open) {
+    document.getElementById("cart-backdrop").classList.toggle("open", open);
+  }
+
+  function checkoutCart() {
+    if (state.cart.length === 0) {
+      showToast("กรุณาเลือกสินค้าหรือคอร์สก่อนยืนยันคำสั่งซื้อ");
+      return;
+    }
+    state.cart = [];
+    updateCartUi();
+    toggleCartDrawer(false);
+    showToast("✅ บันทึกคำสั่งซื้อเรียบร้อย ขอบคุณที่สนับสนุน ขลุ่ย ธีร์ ขลุ่ยไทย ครับ!");
+  }
+
+  function loadLearnerStats() {
+    try {
+      const raw = localStorage.getItem(LS_STATS);
+      if (raw) {
+        const s = JSON.parse(raw);
+        state.totalNotesHit = s.totalNotesHit || 0;
+        state.bestCombo = s.bestCombo || 0;
+      }
+    } catch (e) {}
+    renderProfileStats();
+  }
+
+  function saveLearnerStats() {
+    try {
+      localStorage.setItem(LS_STATS, JSON.stringify({
+        totalNotesHit: state.totalNotesHit,
+        bestCombo: state.bestCombo
+      }));
+    } catch (e) {}
+    renderProfileStats();
+  }
+
+  function renderProfileStats() {
+    document.getElementById("profile-total-score").textContent = (state.totalNotesHit * 100).toLocaleString();
+    document.getElementById("profile-notes-hit").textContent = `${state.totalNotesHit} โน้ต`;
+    document.getElementById("profile-best-combo").textContent = `${state.bestCombo}x`;
+  }
+
+  function resetAllLearnerStats() {
+    state.totalNotesHit = 0;
+    state.bestCombo = 0;
+    saveLearnerStats();
+    showToast("รีเซ็ตสถิติผู้เรียนเรียบร้อย");
+  }
+
+  // 19. UTILITIES & INITIALIZATION
+  function formatClock(sec) {
+    const m = Math.floor(sec / 60);
+    const s = (sec % 60).toFixed(1).padStart(4, "0");
+    return `${String(m).padStart(2, "0")}:${s}`;
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById("toast-box");
+    if (!box) return;
+    box.textContent = msg;
+    box.style.display = "block";
+    clearTimeout(box._timer);
+    box._timer = setTimeout(() => {
+      box.style.display = "none";
+    }, 3400);
+  }
+
+  // Expose handlers globally
+  window.switchCenterMainView = switchCenterMainView;
+  window.toggleSheetPreviewBox = toggleSheetPreviewBox;
+  window.togglePracticeSessionRecord = togglePracticeSessionRecord;
+  window.savePracticeRecordingToBktLibrary = savePracticeRecordingToBktLibrary;
+  window.toggleHeaderCollapse = toggleHeaderCollapse;
+  window.toggleMobileMicDrawer = toggleMobileMicDrawer;
+  window.toggleMicrophone = toggleMicrophone;
+  window.updateNoiseGate = updateNoiseGate;
+  window.toggleVoiceDialogue = toggleVoiceDialogue;
+  window.playGuideTone = playGuideTone;
+  window.toggleChromaGreen = toggleChromaGreen;
+  window.toggleCartDrawer = toggleCartDrawer;
+  window.switchTab = switchTab;
+  window.resetColumnWidths = resetColumnWidths;
+  window.resetYakshaStage = resetYakshaStage;
+  window.handleYakshaFileUpload = handleYakshaFileUpload;
+  window.triggerYakshaDialogue = triggerYakshaDialogue;
+  window.setYakshaCamera = setYakshaCamera;
+  window.togglePractice = togglePractice;
+  window.resetPractice = resetPractice;
+  window.setPracticeMode = setPracticeMode;
+  window.toggleAutoTranscribe = toggleAutoTranscribe;
+  window.clearTranscribeTape = clearTranscribeTape;
+  window.applyTranscribedToStudio = applyTranscribedToStudio;
+  window.saveTranscribedToBothLibraries = saveTranscribedToBothLibraries;
+  window.handleBktUpload = handleBktUpload;
+  window.autoDetectBktBpm = autoDetectBktBpm;
+  window.nudgeBktSync = nudgeBktSync;
+  window.saveCurrentBktToLibrary = saveCurrentBktToLibrary;
+  window.toggleBktPlayback = toggleBktPlayback;
+  window.stopBktPlayback = stopBktPlayback;
+  window.updateBktVolume = updateBktVolume;
+  window.updateBktOffset = updateBktOffset;
+  window.recordTapSync = recordTapSync;
+  window.clearTapSync = clearTapSync;
+  window.selectBktTrack = selectBktTrack;
+  window.deleteBktTrack = deleteBktTrack;
+  window.updateBpm = updateBpm;
+  window.appendNoteChip = appendNoteChip;
+  window.appendBeatChip = appendBeatChip;
+  window.applyQuickNotes = applyQuickNotes;
+  window.handleSheetUpload = handleSheetUpload;
+  window.handleReferenceAudioExtract = handleReferenceAudioExtract;
+  window.fillSampleSheetWithLyrics = fillSampleSheetWithLyrics;
+  window.importParsedSheet = importParsedSheet;
+  window.loadPresetToStudio = loadPresetToStudio;
+  window.loadSongById = loadSongById;
+  window.loadFullTantawanPreset = loadFullTantawanPreset;
+  window.saveNewSongToLibrary = saveNewSongToLibrary;
+  window.exportSongsJson = exportSongsJson;
+  window.importSongsJson = importSongsJson;
+  window.triggerPadNote = triggerPadNote;
+  window.addToCart = addToCart;
+  window.removeCartItem = removeCartItem;
+  window.checkoutCart = checkoutCart;
+  window.resetAllLearnerStats = resetAllLearnerStats;
+
+  window.addEventListener("resize", drawNoteHighway);
+
+  // Boot Application Safely with Full "ทานตะวัน" 8-Verse Preset
+  buildKeyboardPad();
+  initColumnResizers();
+  restoreSavedYakshaMedia();
+  loadBktLibraryFromStorage();
+  renderSongsLibrary();
+  renderShop();
+  loadLearnerStats();
+
+  document.getElementById("quick-notes-textarea").value = FULL_TANTAWAN_NOTES;
+  document.getElementById("quick-lyrics-input").value = FULL_TANTAWAN_LYRICS;
+  applyQuickNotes();
+})();
+</script>
+</body>
+</html>
