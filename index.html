@@ -1144,45 +1144,49 @@
     flex-direction: column;
     justify-content: space-between;
   }
-  /* ปลดล็อกการเลื่อนหน้าจอแนวตั้งบนมือถือและหน้าจอแคบ */
+/* บังคับให้หน้าเว็บเลื่อนแนวตั้งบนมือถือได้ลื่นและไม่ติดล็อกความสูง */
 html, body {
   overflow-x: hidden !important;
   overflow-y: auto !important;
   height: auto !important;
+  max-height: none !important;
   min-height: 100dvh !important;
-  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: touch !important;
 }
 
-/* จัดลำดับบนมือถือให้ตัวเลือกโหมดฝึกซ้อม 3 แบบอยู่ด้านบนถัดจากส่วนหัว */
 @media (max-width: 768px) {
-  .main-grid,
-  .studio-grid,
-  .app-layout,
-  .three-col-layout {
-    display: flex !important;
-    flex-direction: column !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
-
-  .practice-modes,
-  .mode-selector,
-  .training-modes,
-  [class*="mode-switch"],
-  [class*="practice-mode"] {
-    order: -1 !important;
-    position: sticky;
-    top: 0;
-    z-index: 30;
-  }
-
-  .main-grid > *,
-  .studio-grid > *,
-  .app-layout > *,
-  .three-col-layout > * {
+  body,
+  body > div,
+  main,
+  section,
+  [class*="grid"],
+  [class*="layout"],
+  [class*="studio"],
+  [class*="container"],
+  [class*="panel"],
+  [class*="card"] {
     height: auto !important;
     max-height: none !important;
-    overflow: visible !important;
+    overflow-y: visible !important;
+  }
+
+  /* ย้ายแถบตัวเลือกโหมดฝึกซ้อมทั้ง 3 แบบขึ้นมาอยู่ด้านบนสุดของพื้นที่ทำงาน */
+  [class*="mode"],
+  [class*="tab"],
+  [role="tablist"] {
+    order: -10;
+  }
+
+  /* ป้องกันไม่ให้กล่องยักษ์/แคนวาสกั้นการปัดเลื่อนหน้าจอด้วยนิ้ว */
+  canvas,
+  svg,
+  [id*="yaksha"],
+  [class*="yaksha"],
+  [class*="stage"],
+  [class*="avatar"] {
+    max-width: 100% !important;
+    touch-action: pan-y pinch-zoom !important;
   }
 }
 </style>
