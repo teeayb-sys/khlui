@@ -1144,6 +1144,47 @@
     flex-direction: column;
     justify-content: space-between;
   }
+  /* ปลดล็อกการเลื่อนหน้าจอแนวตั้งบนมือถือและหน้าจอแคบ */
+html, body {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* จัดลำดับบนมือถือให้ตัวเลือกโหมดฝึกซ้อม 3 แบบอยู่ด้านบนถัดจากส่วนหัว */
+@media (max-width: 768px) {
+  .main-grid,
+  .studio-grid,
+  .app-layout,
+  .three-col-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .practice-modes,
+  .mode-selector,
+  .training-modes,
+  [class*="mode-switch"],
+  [class*="practice-mode"] {
+    order: -1 !important;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .main-grid > *,
+  .studio-grid > *,
+  .app-layout > *,
+  .three-col-layout > * {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
 </style>
 </head>
 <body>
