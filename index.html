@@ -1191,6 +1191,143 @@ html, body {
 }
 </style>
 </head>
+<!-- พี่แจ้ง Q&A & แจ้งจุดติดขัด (แทรกก่อน </body>) -->
+<div id="peeJaengHelpFab" style="position:fixed;right:14px;bottom:16px;z-index:9999;">
+  <button id="btnOpenPeeJaengHelp" type="button" onclick="togglePeeJaengHelpModal()"
+    style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#041324;border:2px solid #fef08a;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,0.45);cursor:pointer;">
+    💬 ถามพี่แจ้ง / แจ้งติดขัด
+  </button>
+</div>
+
+<div id="peeJaengHelpModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,10,23,0.78);padding:14px;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:480px;max-height:86dvh;overflow-y:auto;background:#091d3a;color:#f8fafc;border:1.5px solid #fbbf24;border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,0.6);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <strong style="color:#fbbf24;font-size:15px;">👹 พี่แจ้งช่วยตอบวิธีใช้ &amp; จุดที่ติดขัด</strong>
+      <button type="button" onclick="togglePeeJaengHelpModal()" style="background:#1e293b;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:4px 10px;cursor:pointer;">✕ ปิด</button>
+    </div>
+
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">เลือกหัวข้อที่ติดขัดบ่อย หรือพิมพ์คำถามด้านล่างให้พี่แจ้งตอบได้เลย:</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      <button type="button" onclick="askPeeJaeng('ไมค์จับเสียงขลุ่ยไม่ได้หรือเสียงเพี้ยน')" style="background:#0f294d;color:#7dd3fc;border:1px solid #38bdf8;border-radius:8px;padding:5px 9px;font-size:11.5px;cursor:pointer;">🎤 ไมค์ไม่จับเสียง</button>
+      <button type="button" onclick="askPeeJaeng('เลื่อนหน้าจอบนมือถือยากหรือจอแคบ')" style="background:#0f294d;color:#7dd3fc;border:1px solid #38bdf8;border-radius:8px;padding:5px 9px;font-size:11.5px;cursor:pointer;">📱 เลื่อนจอมือถือยาก</button>
+      <button type="button" onclick="askPeeJaeng('นิ้วเสียงสูง รํ หรือการวางนิ้วขลุ่ย')" style="background:#0f294d;color:#7dd3fc;border:1px solid #38bdf8;border-radius:8px;padding:5px 9px;font-size:11.5px;cursor:pointer;">🪈 วางนิ้ว / เสียง รํ</button>
+      <button type="button" onclick="askPeeJaeng('อัดเสียงซ้อมหรือโหลดไฟล์ BKT ติดขัด')" style="background:#0f294d;color:#7dd3fc;border:1px solid #38bdf8;border-radius:8px;padding:5px 9px;font-size:11.5px;cursor:pointer;">🎧 BKT / อัดเสียง</button>
+    </div>
+
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input id="peeJaengQuestionInput" type="text" placeholder="พิมพ์วิธีใช้ที่สงสัย หรือจุดที่ติดขัด..."
+        style="flex:1;min-width:0;background:#040e1c;color:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:8px 10px;font-size:13px;"
+        onkeydown="if(event.key==='Enter') askPeeJaeng()">
+      <button type="button" onclick="askPeeJaeng()" style="background:#10b981;color:#041324;border:none;border-radius:8px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer;">ส่งถาม</button>
+    </div>
+
+    <div id="peeJaengAnswerBox" style="background:#041124;border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:10px;font-size:12.5px;line-height:1.55;color:#e2e8f0;min-height:76px;">
+      สวัสดีครับน้องๆ พี่แจ้งพร้อมช่วยแนะนำวิธีใช้งานและแก้จุดที่ติดขัดบนมือถือครับ ลองกดปุ่มหัวข้อด้านบนหรือพิมพ์ถามได้เลย!
+    </div>
+  </div>
+</div>
+
+<style id="peeJaengMobileHeightBoost">
+/* ขยายความสูงและระยะห่างของแต่ละฟังก์ชันบนมือถือให้พอดี กดง่าย ไม่เบียดกัน */
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 100dvh !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  #studioLayout,
+  .studio-col,
+  .panel-box,
+  .bkt-panel,
+  .karaoke-box,
+  .item-card {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .panel-box,
+  .bkt-panel,
+  .karaoke-box {
+    padding: 12px !important;
+    margin-bottom: 10px !important;
+    border-radius: 12px !important;
+  }
+
+  .yaksha-stage {
+    height: auto !important;
+    min-height: clamp(240px, 36dvh, 340px) !important;
+    padding: 12px 8px !important;
+  }
+
+  .highway-wrap {
+    height: auto !important;
+    min-height: clamp(280px, 42dvh, 390px) !important;
+    padding: 10px !important;
+  }
+
+  #highwayCanvas {
+    min-height: 260px !important;
+  }
+
+  button,
+  select,
+  input[type="text"],
+  input[type="number"] {
+    min-height: 38px !important;
+    font-size: 13px !important;
+  }
+}
+</style>
+
+<script>
+function togglePeeJaengHelpModal() {
+  const m = document.getElementById('peeJaengHelpModal');
+  if (!m) return;
+  const isOpen = m.style.display === 'flex';
+  m.style.display = isOpen ? 'none' : 'flex';
+  if (!isOpen) {
+    const inp = document.getElementById('peeJaengQuestionInput');
+    if (inp) inp.focus();
+  }
+}
+
+function getPeeJaengReply(q) {
+  const text = (q || '').toLowerCase();
+  if (text.includes('ไมค์') || text.includes('เสียง') || text.includes('จับ') || text.includes('เพี้ยน') || text.includes('gate')) {
+    return '<b>วิธีแก้ไมค์ไม่จับเสียง / เสียงเพี้ยน:</b><br>1. กดอนุญาตสิทธิ์ไมโครโฟนในเบราว์เซอร์ (เปิดผ่านลิงก์ <code>https://</code>)<br>2. เปิดเมนู <b>⚙️ ไมค์ &amp; แยกเสียง</b> แล้วปรับ <b>Noise Gate</b> ให้รับเฉพาะเสียงขลุ่ย ไม่รับเสียงพัดลมหรือเสียงรบกวน<br>3. ลองกดปุ่มโน้ต <b>A–K</b> ทดสอบเสียงนำและเช็กว่าขลุ่ยเทียบเสียงคีย์ C ตรงกับจูนเนอร์ครับ';
+  }
+  if (text.includes('เลื่อน') || text.includes('สกรอล') || text.includes('จอ') || text.includes('แคบ') || text.includes('มือถือ')) {
+    return '<b>วิธีแก้เลื่อนจอมือถือยาก / ขยายความสูงฟังก์ชัน:</b><br>1. โค้ดชุดนี้ขยายความสูงของกรอบพี่แจ้ง รางโน้ต และกล่องคำสั่งบนมือถือให้ยืดตามเนื้อหาอัตโนมัติแล้ว<br>2. เวลาเลื่อนหน้าจอด้วยนิ้ว ให้ปัดบริเวณขอบด้านข้างหรือพื้นที่การ์ด จะเลื่อนได้ลื่นขึ้นและกดปุ่มได้ถนัดมือครับ';
+  }
+  if (text.includes('นิ้ว') || text.includes('รํ') || text.includes('สูง') || text.includes('รู')) {
+    return '<b>การวางนิ้วและเสียงสูง รํ:</b><br>• ดูแผนผังการวางนิ้วขลุ่ยเพียงออ คีย์ C ประกอบการเป่า<br>• สำหรับ <b>รํ (เรสูง)</b>: ปิดนิ้วโป้ง + ปิดรู 1–6 และ<b>เปิดรู 7 รูเดียว</b> พร้อมส่งลมให้กระชับขึ้นครับ';
+  }
+  if (text.includes('bkt') || text.includes('อัด') || text.includes('ไฟล์') || text.includes('mp3') || text.includes('mp4')) {
+    return '<b>วิธีใช้ BKT และอัดเสียงซ้อม:</b><br>1. โหลดไฟล์ MP3 หรือ MP4 ในส่วน Backing Track แล้วตั้งค่าความเร็ว (BPM) หรือจุดเริ่มอินโทร<br>2. แนะนำให้ใส่หูฟังตอนอัดเสียง/แปลงโน้ต เพื่อให้ไมค์รับเฉพาะเสียงขลุ่ยสดได้ชัดเจนครับ';
+  }
+  return '<b>คำตอบจากพี่แจ้ง:</b> รับทราบคำถามเรื่อง <b>"' + q.replace(/</g, '&lt;') + '"</b> แล้วครับ — แนะนำให้ตรวจสอบการเชื่อมต่อไมโครโฟน/ไฟล์ BKT ในแถบเครื่องมือ หรือกดปุ่มหัวข้อแนะนำด้านบนเพื่อดูวิธีแก้เฉพาะจุดได้เลยครับ';
+}
+
+function askPeeJaeng(presetText) {
+  const inp = document.getElementById('peeJaengQuestionInput');
+  const box = document.getElementById('peeJaengAnswerBox');
+  const q = (typeof presetText === 'string' ? presetText : (inp ? inp.value : '')).trim();
+  if (!q) {
+    if (box) box.innerHTML = 'พิมพ์คำถามหรือจุดที่ติดขัดก่อนกดส่งนะครับ พี่แจ้งรอช่วยตอบอยู่ครับ';
+    return;
+  }
+  if (inp && typeof presetText !== 'string') inp.value = '';
+  if (box) box.innerHTML = getPeeJaengReply(q);
+  if (typeof speakYaksha === 'function') {
+    speakYaksha('พี่แจ้งสรุปวิธีแก้ให้ในกล่องคำตอบแล้วครับ');
+  }
+}
+</script>
 <body>
 
   <!-- FLOATING RESTORE HEADER BUTTON -->
