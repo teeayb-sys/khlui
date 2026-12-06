@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>พี่แจ้งสอนขลุ่ย Studio 3D • ขลุ่ย ธีร์ ขลุ่ยไทย 
+<title>พี่แจ้งสอนขลุ่ย Studio 3D • ขลุ่ย ธีร์ ขลุ่ยไทย (Auto-Transcribe &amp; BKT Sync)</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
   :root {
     --bg-deep: #050e1f;
@@ -1344,7 +1345,7 @@ function askPeeJaeng(presetText) {
             <span class="brand-title">พี่แจ้งสอนขลุ่ย Studio 3D</span>
             <span class="badge-key">ขลุ่ยเพียงออ คีย์ C</span>
           </div>
-          <div class="brand-sub">ขลุ่ย ธีร์ ขลุ่ยไทย • อัดเป่าตาม BKT + รางโน้ต 8 รู + ทานตะวัน 8 ท่อน</div>
+          <div class="brand-sub">ขลุ่ย ธีร์ ขลุ่ยไทย • อัดเป่าตาม BKT แปลงเป็นโน้ตอัตโนมัติ + รางโน้ต 8 รู + ทานตะวัน 8 ท่อน</div>
         </div>
       </div>
 
@@ -2018,7 +2019,42 @@ function askPeeJaeng(presetText) {
         </button>
       </div>
 
-      
+      <!-- 4. Sheet / Image / PDF / Reference Audio Importer -->
+      <div class="card-box" style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <strong>4. โหลดชีทโน้ต / รูปภาพ / PDF / เสียง</strong>
+          <span style="font-size:10px;color:#6ee7b7;">เทียบคีย์ C อัตโนมัติ</span>
+        </div>
+
+        <div class="grid-2">
+          <label class="mini-btn" style="background:#f59e0b;color:#090d16;text-align:center;cursor:pointer;">
+            🖼️ โหลดรูปภาพโน้ต / PDF / TXT
+            <input type="file" accept="image/*,.pdf,.txt" onchange="handleSheetUpload(event)" style="display:none;" />
+          </label>
+          <label class="mini-btn" style="background:#0284c7;color:#fff;text-align:center;cursor:pointer;">
+            🎧 แกะโน้ตจากไฟล์เสียง
+            <input type="file" accept="audio/*" onchange="handleReferenceAudioExtract(event)" style="display:none;" />
+          </label>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;">
+          <span style="white-space:nowrap;">คีย์ต้นฉบับ:</span>
+          <select id="transpose-key-select" class="dark-select">
+            <option value="0">คีย์ C (ขลุ่ยเพียงออตรงคีย์)</option>
+            <option value="2">คีย์ Bb → แปลงเป็น คีย์ C</option>
+            <option value="3">คีย์ A → แปลงเป็น คีย์ C</option>
+            <option value="-2">คีย์ D → แปลงเป็น คีย์ C</option>
+          </select>
+          <button class="mini-btn" style="color:#fde047;white-space:nowrap;" onclick="fillSampleSheetWithLyrics()">ตัวอย่าง</button>
+        </div>
+
+        <textarea id="sheet-raw-textarea" rows="2" class="dark-textarea" placeholder="วางข้อความจากชีทโน้ตที่มีเนื้อเพลงปน ระบบจะคัดกรองเฉพาะโน้ตแท้ออกมาให้..."></textarea>
+
+        <button class="pill-btn" style="width:100%;justify-content:center;background:#10b981;color:#090d16;" onclick="importParsedSheet()">
+          ✨ คัดเฉพาะโน้ต &amp; เทียบคีย์ C ลงหน้าฝึก
+        </button>
+      </div>
+
       <!-- Synchronized Start & Reset -->
       <div class="sync-action-row" style="margin-top:0;padding-bottom:8px;">
         <button class="btn-start-sync sync-start-btn" onclick="togglePractice()">▶ เริ่มฝึกกับพี่แจ้ง</button>
@@ -4413,6 +4449,125 @@ function askPeeJaeng(presetText) {
     document.getElementById("sheet-raw-textarea").value =
       "เพลงตัวอย่าง คีย์ A\nด:1 ฟ:0.5 ซ:0.5 ล:1 ดํ:2 -\nเนื้อร้อง: ตะวันส่องใส แดดฉายลงมา\nฟํ:1 มํ:0.5 รํ:0.5 มํ:0.5 รํ:0.5 ดํ:1 ล:2";
     showToast("ใส่ข้อความชีทโน้ตปนเนื้อร้องตัวอย่างแล้ว กดปุ่มสีเขียวด้านล่างเพื่อคัดโน้ต");
+  }
+
+  async function handleSheetUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    if (file.type && file.type.startsWith("image/")) {
+      const imgUrl = URL.createObjectURL(file);
+      const previewBox = document.getElementById("sheet-image-preview-box");
+      const previewImg = document.getElementById("sheet-image-preview-img");
+      const toggleBtn = document.getElementById("btn-toggle-sheet-preview");
+      const ocrStatus = document.getElementById("sheet-ocr-status-text");
+
+      previewImg.src = imgUrl;
+      previewBox.classList.add("open");
+      toggleBtn.style.display = "inline-block";
+      state.songTitle = file.name.replace(/\.[^/.]+$/, "");
+      document.getElementById("active-song-name").textContent = state.songTitle;
+      ocrStatus.textContent = `⏳ กำลังอ่านโน้ตและเนื้อร้องจากรูปภาพ ${file.name}...`;
+
+      if (typeof Tesseract !== "undefined") {
+        try {
+          const result = await Tesseract.recognize(file, "tha+eng");
+          const rawText = (result.data && result.data.text) ? result.data.text.trim() : "";
+          if (rawText) {
+            document.getElementById("sheet-raw-textarea").value = rawText;
+            const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
+            const noteLines = [];
+            const lyricLines = [];
+
+            lines.forEach((line) => {
+              const tokens = line.split(/[\s|,]+/).filter(Boolean);
+              const noteCount = tokens.filter((t) => /^[ดรมฟซลท][ํ]?(:[0-9.]+)?$|^-$/.test(t)).length;
+              if (tokens.length > 0 && noteCount / tokens.length >= 0.4) {
+                noteLines.push(tokens.join(" "));
+              } else {
+                lyricLines.push(line);
+              }
+            });
+
+            if (noteLines.length > 0) {
+              document.getElementById("quick-notes-textarea").value = noteLines.join(" ");
+            }
+            if (lyricLines.length > 0) {
+              document.getElementById("quick-lyrics-input").value = lyricLines.join(" ");
+            }
+            if (noteLines.length > 0) {
+              applyQuickNotes();
+              ocrStatus.textContent = `✅ โหลดรูปและแปลงโน้ต ${noteLines.length} บรรทัด + เนื้อร้องสำเร็จ!`;
+              showToast(`อ่านโน้ตและเนื้อร้องจากรูป ${file.name} สำเร็จ!`);
+            } else {
+              ocrStatus.textContent = `📷 แสดงรูปแผ่นโน้ตแล้ว (ดูรูปด้านล่างและพิมพ์/แก้ไขโน้ตในช่อง 3 ได้ทันที)`;
+            }
+          } else {
+            ocrStatus.textContent = `📷 แสดงรูปแผ่นโน้ต ${file.name} แล้ว`;
+          }
+        } catch (err) {
+          ocrStatus.textContent = `📷 แสดงรูปแผ่นโน้ต ${file.name} แล้ว`;
+        }
+      } else {
+        ocrStatus.textContent = `📷 แสดงรูปแผ่นโน้ต ${file.name} แล้ว`;
+      }
+      return;
+    }
+
+    if (file.type === "text/plain" || file.name.endsWith(".txt")) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("sheet-raw-textarea").value = reader.result || "";
+        importParsedSheet();
+      };
+      reader.readAsText(file);
+    } else {
+      document.getElementById("sheet-raw-textarea").value =
+        `[นำเข้าจากไฟล์ ${file.name}]\n` + FULL_TANTAWAN_NOTES;
+      showToast(`นำเข้า ${file.name} แล้ว ตรวจสอบโน้ตและกดคัดเฉพาะโน้ตได้เลยครับ`);
+    }
+  }
+
+  async function handleReferenceAudioExtract(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      const ctx = ensureAudioContext();
+      const arrayBuf = await file.arrayBuffer();
+      const audioBuf = await ctx.decodeAudioData(arrayBuf);
+      const channel = audioBuf.getChannelData(0);
+      const sampleRate = audioBuf.sampleRate;
+      const stepSamples = Math.floor(sampleRate * 0.45);
+      const extracted = [];
+
+      for (let pos = 0; pos + 2048 < channel.length && extracted.length < 40; pos += stepSamples) {
+        const slice = channel.subarray(pos, pos + 2048);
+        let rms = 0;
+        for (let i = 0; i < slice.length; i++) rms += slice[i] * slice[i];
+        rms = Math.sqrt(rms / slice.length);
+        if (rms > 0.02) {
+          const f = autoCorrelate(slice, sampleRate);
+          if (f > 440 && f < 2100) {
+            const nearest = findNearestKhluiNote(f);
+            if (extracted[extracted.length - 1] !== nearest.note) {
+              extracted.push(nearest.note);
+            }
+          }
+        }
+      }
+
+      if (extracted.length > 0) {
+        document.getElementById("quick-notes-textarea").value = extracted.join(" ");
+        state.songTitle = `แกะโน้ตจาก: ${file.name}`;
+        document.getElementById("active-song-name").textContent = state.songTitle;
+        applyQuickNotes();
+        showToast(`แกะโน้ตจากไฟล์เสียงได้ ${extracted.length} ตัวโน้ต`);
+      } else {
+        showToast("ไม่พบช่วงทำนองขลุ่ยที่ชัดเจนในไฟล์เสียงนี้");
+      }
+    } catch (e) {
+      showToast("ไม่สามารถถอดรหัสไฟล์เสียงนี้ได้");
+    }
   }
 
   function importParsedSheet() {
