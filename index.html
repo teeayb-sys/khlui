@@ -1344,7 +1344,7 @@ function askPeeJaeng(presetText) {
             <span class="brand-title">พี่แจ้งสอนขลุ่ย Studio 3D</span>
             <span class="badge-key">ขลุ่ยเพียงออ คีย์ C</span>
           </div>
-          <div class="brand-sub">ขลุ่ย ธีร์ ขลุ่ยไทย • อัดเป่าตาม BKT แปลงเป็นโน้ตอัตโนมัติ + รางโน้ต 8 รู + ทานตะวัน 8 ท่อน</div>
+          <div class="brand-sub">ขลุ่ย ธีร์ ขลุ่ยไทย • อัดเป่าตาม BKT + รางโน้ต 8 รู + ทานตะวัน 8 ท่อน</div>
         </div>
       </div>
 
@@ -2018,26 +2018,7 @@ function askPeeJaeng(presetText) {
         </button>
       </div>
 
-      <!-- 4. Sheet / Image / PDF / Reference Audio Importer -->
-      <div class="card-box" style="display:flex;flex-direction:column;gap:6px;">
-        <div style="display:flex;justify-content:space-between;font-size:12px;">
-          <strong>4. โหลดชีทโน้ต / รูปภาพ / PDF / เสียง</strong>
-          <span style="font-size:10px;color:#6ee7b7;">เทียบคีย์ C อัตโนมัติ</span>
-        </div>
-
-        <div class="grid-2">
-          <label class="mini-btn" style="background:#f59e0b;color:#090d16;text-align:center;cursor:pointer;">
-            🖼️ โหลดรูปภาพโน้ต / PDF / TXT
-            <input type="file" accept="image/*,.pdf,.txt" onchange="handleSheetUpload(event)" style="display:none;" />
-          </label>
-          <label class="mini-btn" style="background:#0284c7;color:#fff;text-align:center;cursor:pointer;">
-            🎧 แกะโน้ตจากไฟล์เสียง
-            <input type="file" accept="audio/*" onchange="handleReferenceAudioExtract(event)" style="display:none;" />
-          </label>
-        </div>
-
-        
-
+      
       <!-- Synchronized Start & Reset -->
       <div class="sync-action-row" style="margin-top:0;padding-bottom:8px;">
         <button class="btn-start-sync sync-start-btn" onclick="togglePractice()">▶ เริ่มฝึกกับพี่แจ้ง</button>
